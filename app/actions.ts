@@ -1,0 +1,131 @@
+"use server";
+
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createClient, getUserId } from "@/lib/supabase/server";
+import { SITE_URL } from "@/lib/env";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, safeNext, slugify, USERNAME_RE, validateRoom } from "@/lib/validation";
+
+export type FormState = { error?: string; message?: string };
+
+const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+
+export async function authenticate(_: FormState, form: FormData): Promise<FormState> {
+  const email = text(form, "email");
+  const password = String(form.get("password") ?? "");
+  const next = safeNext(form.get("next"));
+  if (!email || password.length < 8) return { error: "Enter your email and a password of at least 8 characters." };
+
+  const supabase = await createClient();
+  if (form.get("mode") === "signup") {
+    if (form.get("adult") !== "on") return { error: "You must be 18 or older to join VEYRA." };
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: `${SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}` },
+    });
+    if (error) return { error: error.message };
+    if (!data.session) return { message: "Check your email to confirm your account." };
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error: error.message };
+  }
+  revalidatePath("/", "layout");
+  redirect(next);
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export async function updateUsername(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await getUserId();
+  if (!userId) redirect("/login?next=/profile");
+  const username = text(form, "username").toLowerCase();
+  if (!USERNAME_RE.test(username)) return { error: "Use 3–20 lowercase letters, numbers or underscores." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ username }).eq("id", userId);
+  if (error) return { error: error.code === "23505" ? "That username is taken." : "Could not save. Try again." };
+  revalidatePath("/", "layout");
+  return { message: "Saved." };
+}
+
+export async function createRoom(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await getUserId();
+  if (!userId) redirect("/login?next=/rooms/new");
+  const name = text(form, "name");
+  const description = text(form, "description");
+  const invalid = validateRoom(name, description);
+  if (invalid) return { error: invalid };
+
+  const supabase = await createClient();
+  let imagePath: string | null = null;
+  const file = form.get("image");
+  if (file instanceof File && file.size > 0) {
+    const ext = IMAGE_TYPES[file.type];
+    if (!ext || file.size > MAX_IMAGE_BYTES) return { error: "Image must be PNG, JPG or WebP, up to 2 MB." };
+    imagePath = `${userId}/${randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("room-images").upload(imagePath, file, { contentType: file.type });
+    if (error) return { error: "Image upload failed. Try again." };
+  }
+
+  const slug = slugify(name, randomUUID().slice(0, 6));
+  const { error } = await supabase.from("rooms").insert({
+    slug,
+    name,
+    description,
+    image_path: imagePath,
+    is_private: form.get("visibility") === "private",
+    owner_id: userId,
+  });
+  if (error) return { error: "Could not create the room. Try again." };
+  revalidatePath("/");
+  redirect(`/r/${slug}`);
+}
+
+export async function joinRoom(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await getUserId();
+  const slug = text(form, "slug");
+  if (!userId) redirect(`/login?next=${encodeURIComponent(`/r/${slug}`)}`);
+  const supabase = await createClient();
+  const { error } = await supabase.from("room_members").insert({ room_id: text(form, "roomId"), user_id: userId });
+  if (error && error.code !== "23505") return { error: "Could not join this room." };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function leaveRoom(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await getUserId();
+  if (!userId) redirect("/login");
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("room_members")
+    .delete()
+    .eq("room_id", text(form, "roomId"))
+    .eq("user_id", userId);
+  if (error) return { error: "Could not leave. Try again." };
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export async function joinByInvite(_: FormState, form: FormData): Promise<FormState> {
+  const code = text(form, "code");
+  if (!(await getUserId())) redirect(`/login?next=${encodeURIComponent(`/invite/${code}`)}`);
+  const supabase = await createClient();
+  const { data: slug, error } = await supabase.rpc("join_room_by_invite", { invite_code: code });
+  if (error || !slug) return { error: "This invite link is no longer valid." };
+  revalidatePath("/", "layout");
+  redirect(`/r/${slug}`);
+}
+
+export async function resetInvite(_: FormState, form: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rotate_invite", { target: text(form, "roomId") });
+  if (error) return { error: "Could not reset the link." };
+  revalidatePath("/r/[slug]", "page");
+  return { message: "New link created. The old one no longer works." };
+}
