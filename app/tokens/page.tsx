@@ -37,8 +37,9 @@ export default async function Tokens({ searchParams }: { searchParams: Promise<{
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{token.symbol} · {token.name}</span>
                     <span className="block truncate text-xs text-muted">
-                      {token.mint.slice(0, 6)}…{token.mint.slice(-6)} · Liquidity {usd(token.liquidityUsd)}
+                      {token.mint.slice(0, 6)}…{token.mint.slice(-6)}
                     </span>
+                    <span className="block text-xs text-muted">Liquidity {usd(token.liquidityUsd)}</span>
                   </span>
                   <span className="text-right text-sm">
                     <span className="block">{usd(token.priceUsd)}</span>
