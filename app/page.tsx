@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IDEA_COLUMNS, IdeaList, type Idea } from "@/components/IdeaList";
 import { Empty, ROOM_COLUMNS, RoomList } from "@/components/RoomList";
 import { isConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   if (q) query = query.ilike("name", `%${q}%`);
   const { data: rooms, error } = await query;
   if (error) throw new Error("Could not load rooms");
+  const recent = q
+    ? null
+    : await supabase
+        .from("trade_ideas")
+        .select(`${IDEA_COLUMNS}, room:rooms!inner(name, is_private)`)
+        .eq("room.is_private", false)
+        .order("created_at", { ascending: false })
+        .limit(5);
 
   return (
     <>
@@ -38,6 +47,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
           <Empty>{q ? "No public rooms match that search." : "No public rooms yet. Create the first one."}</Empty>
         )}
       </section>
+      {recent && (
+        <section className="space-y-3">
+          <h2 className="font-semibold">Recent trade ideas</h2>
+          {recent.error ? (
+            <p role="alert" className="text-sm text-down">Could not load ideas.</p>
+          ) : recent.data.length ? (
+            <IdeaList ideas={recent.data as unknown as Idea[]} />
+          ) : (
+            <Empty>No ideas shared yet.</Empty>
+          )}
+        </section>
+      )}
     </>
   );
 }

@@ -4,6 +4,8 @@ import { ActionForm, Submit } from "@/components/ActionForm";
 import { RoomAvatar } from "@/components/RoomAvatar";
 import { Empty, members, ROOM_COLUMNS } from "@/components/RoomList";
 import { ShareLink } from "@/components/ShareLink";
+import { IDEA_COLUMNS, IdeaList, type Idea } from "@/components/IdeaList";
+import Link from "next/link";
 import { isConfigured, SITE_URL } from "@/lib/env";
 import { createClient, getUserId } from "@/lib/supabase/server";
 
@@ -23,7 +25,7 @@ export default async function Room({ params }: { params: Promise<{ slug: string 
   if (!room) notFound();
 
   const isOwner = room.owner_id === userId;
-  const [membership, invite, people] = await Promise.all([
+  const [membership, invite, people, ideas] = await Promise.all([
     userId
       ? supabase.from("room_members").select("role").eq("room_id", room.id).eq("user_id", userId).maybeSingle()
       : null,
@@ -34,6 +36,7 @@ export default async function Room({ params }: { params: Promise<{ slug: string 
       .eq("room_id", room.id)
       .order("joined_at")
       .limit(30),
+    supabase.from("trade_ideas").select(IDEA_COLUMNS).eq("room_id", room.id).order("created_at", { ascending: false }).limit(30),
   ]);
   if (membership?.error || invite?.error || people.error) throw new Error("Could not load room details");
 
@@ -81,7 +84,14 @@ export default async function Room({ params }: { params: Promise<{ slug: string 
 
       <section className="space-y-3">
         <h2 className="font-semibold">Trade ideas</h2>
-        <Empty>Trade ideas and discussion are not built yet. They are the next release.</Empty>
+        {isMember && <Link href="/tokens" className="btn-primary">Find a token to share</Link>}
+        {ideas.error ? (
+          <p role="alert" className="text-sm text-down">Could not load ideas.</p>
+        ) : ideas.data.length ? (
+          <IdeaList ideas={ideas.data as unknown as Idea[]} />
+        ) : (
+          <Empty>No trade ideas yet.</Empty>
+        )}
       </section>
 
       <section className="space-y-3">

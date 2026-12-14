@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/env";
+import { getToken } from "@/lib/coingecko";
+import { isAddress } from "@/lib/solana";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, safeNext, slugify, USERNAME_RE, validateRoom } from "@/lib/validation";
 
 export type FormState = { error?: string; message?: string };
@@ -128,4 +130,47 @@ export async function resetInvite(_: FormState, form: FormData): Promise<FormSta
   if (error) return { error: "Could not reset the link." };
   revalidatePath("/r/[slug]", "page");
   return { message: "New link created. The old one no longer works." };
+}
+
+export async function shareIdea(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await getUserId();
+  const mint = text(form, "mint");
+  if (!userId) redirect("/login?next=/tokens");
+  const roomId = text(form, "roomId");
+  const outlook = text(form, "outlook");
+  const reasoning = text(form, "reasoning");
+  if (!isAddress(mint) || !["bullish", "bearish"].includes(outlook)) return { error: "Invalid idea." };
+  if (reasoning.length < 10 || reasoning.length > 1000) return { error: "Explain your reasoning in 10 to 1000 characters." };
+  const token = await getToken(mint);
+  if (token.error !== undefined) return { error: token.error };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trade_ideas")
+    .insert({ room_id: roomId, author_id: userId, mint, outlook, reasoning })
+    .select("id")
+    .single();
+  if (error) return { error: "Could not share. Are you still a member of that room?" };
+  revalidatePath("/", "layout");
+  redirect(`/ideas/${data.id}`);
+}
+
+export async function addComment(_: FormState, form: FormData): Promise<FormState> {
+  const userId = await getUserId();
+  const ideaId = text(form, "ideaId");
+  if (!userId) redirect(`/login?next=${encodeURIComponent(`/ideas/${ideaId}`)}`);
+  const body = text(form, "body");
+  if (!body || body.length > 500) return { error: "Comments must be 1 to 500 characters." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("idea_comments").insert({ idea_id: ideaId, author_id: userId, body });
+  if (error) return { error: "Could not post the comment." };
+  revalidatePath("/ideas/[id]", "page");
+  return {};
+}
+
+export async function removeIdea(_: FormState, form: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("trade_ideas").delete().eq("id", text(form, "ideaId")).select("id");
+  if (error || !data.length) return { error: "Could not delete the idea." };
+  revalidatePath("/", "layout");
+  redirect(`/r/${text(form, "slug")}`);
 }

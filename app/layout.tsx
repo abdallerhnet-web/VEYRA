@@ -12,6 +12,7 @@ export const viewport: Viewport = { themeColor: "#0a0d0e" };
 
 const NAV = [
   { href: "/", label: "Discover" },
+  { href: "/tokens", label: "Tokens" },
   { href: "/rooms/new", label: "Create" },
   { href: "/profile", label: "Profile" },
 ];
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           )}
         </main>
-        <nav className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden">
+        <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden">
           {NAV.map((item) => <Link key={item.href} href={item.href} className="py-4 text-center text-sm font-medium">{item.label}</Link>)}
         </nav>
       </body>
