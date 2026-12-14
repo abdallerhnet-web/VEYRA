@@ -1,5 +1,3 @@
--- VEYRA Stage 1: profiles, rooms, memberships, invite links.
--- Run once in the Supabase SQL editor on a new project.
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -29,13 +27,11 @@ create table public.room_members (
 );
 create index room_members_user_idx on public.room_members (user_id);
 
--- Invite codes live apart from rooms so only the owner can read them.
 create table public.room_invites (
   room_id uuid primary key references public.rooms (id) on delete cascade,
   code text not null unique default replace(gen_random_uuid()::text, '-', '')
 );
 
--- ---------- triggers ----------
 create function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -70,8 +66,6 @@ end $$;
 create trigger on_membership_change after insert or delete on public.room_members
 for each row execute function public.sync_member_count();
 
--- ---------- helpers ----------
--- security definer avoids recursive RLS between rooms and room_members.
 create function public.is_room_member(target uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -80,13 +74,11 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- ---------- row level security ----------
 alter table public.profiles enable row level security;
 alter table public.rooms enable row level security;
 alter table public.room_members enable row level security;
 alter table public.room_invites enable row level security;
 
--- Explicit grants: do not rely on project defaults.
 revoke all on public.profiles, public.rooms, public.room_members, public.room_invites
   from anon, authenticated;
 grant select on public.profiles, public.rooms, public.room_members to anon, authenticated;
@@ -127,7 +119,6 @@ create policy "leave room" on public.room_members for delete
 create policy "owner reads invite" on public.room_invites for select
   using (exists (select 1 from public.rooms r where r.id = room_id and r.owner_id = auth.uid()));
 
--- ---------- invite functions ----------
 create function public.get_invite_preview(invite_code text)
 returns table (slug text, name text, description text, image_path text, member_count integer)
 language sql stable security definer set search_path = '' as $$
@@ -168,8 +159,6 @@ revoke execute on function
 grant execute on function public.is_room_member(uuid), public.get_invite_preview(text) to anon, authenticated;
 grant execute on function public.join_room_by_invite(text), public.rotate_invite(uuid) to authenticated;
 
--- ---------- room images ----------
--- Public bucket: anyone holding an image URL can view it, including private room images.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('room-images', 'room-images', true, 2097152, array['image/png', 'image/jpeg', 'image/webp']);
 
