@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Faq } from "@/components/Faq";
+import { Logo } from "@/components/Logo";
 import { Change, Source, TokenIcon } from "@/components/TokenBits";
 import { getTokens } from "@/lib/coingecko";
 import { isConfigured } from "@/lib/env";
@@ -14,6 +16,17 @@ const STEPS = [
   ["Research and share", "Look up any Solana token, check the live data and warnings, then post it as a bullish or bearish idea."],
   ["Trade on your own terms", "Connect your wallet, choose your amount and approve each swap yourself."],
 ];
+
+const ICONS = [
+  "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4.5 4.5",
+  "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z",
+  "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 8c0-3 2.7-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 18c0-2-1.5-3.5-3.5-4",
+  "M4 5h16v11H9l-5 4V5Z",
+  "M7 7h13l-3-3M17 17H4l3 3",
+  "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm4 15h.01",
+];
+
+const BARS = [430, 360, 288, 216, 156];
 
 const FEATURES = [
   ["Token research", "Price, market cap, volume, liquidity, holders and 24h change from CoinGecko. Missing data says “Not available”, never zero."],
@@ -33,7 +46,7 @@ const AUDIENCE = [
 const ROADMAP = [
   ["Live now", "up", ["Accounts and profiles", "Public and private rooms with invite links", "CoinGecko token search and research cards", "Trade ideas and comments", "Wallet connect and Jupiter swaps"]],
   ["Next", "accent", ["Profile pictures", "Notifications for replies", "Moderation and reporting tools"]],
-  ["Not planned", "muted", ["Copy trading", "Automated trading", "Anything that trades for you"]],
+  ["Not live", "muted", ["Anything that trades for you. Every swap is approved in your own wallet."]],
 ] as const;
 
 const FAQ = [
@@ -53,21 +66,47 @@ export default async function Landing() {
 
   return (
     <div className="space-y-20 pb-6">
-      <section className="space-y-6 pt-6">
-        <h1 className="text-5xl leading-[1.02] font-semibold sm:text-6xl">
-          Discover together.<br />Learn together.<br /><span className="text-muted">Trade independently.</span>
+      <style>{"body > header { display: none }"}</style>
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[700px]">
+        <div className="glow" />
+        <div className="bars">
+          {BARS.map((h, i) => (
+            <span key={`l${h}`} className="bar" style={{ "--h": h, left: `${i * 5.8}vw` } as React.CSSProperties} />
+          ))}
+          {BARS.map((h, i) => (
+            <span key={`r${h}`} className="bar" style={{ "--h": h, right: `${i * 5.8}vw` } as React.CSSProperties} />
+          ))}
+        </div>
+      </div>
+
+      <nav className="-mx-1 flex items-center justify-between gap-3 pt-4" aria-label="Main">
+        <Link href="/" aria-label="VEYRA home"><Logo /></Link>
+        <div className="glass hidden gap-6 rounded-2xl px-6 py-3 text-sm text-muted sm:flex">
+          <a href="#how" className="transition-colors hover:text-accent">How it works</a>
+          <a href="#features" className="transition-colors hover:text-accent">Features</a>
+          <a href="#faq" className="transition-colors hover:text-accent">FAQs</a>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="rounded-xl border border-accent px-4 py-2.5 text-sm font-medium text-accent">Sign in</Link>
+          <Link href="/login?mode=signup" className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-bg">Get started</Link>
+        </div>
+      </nav>
+
+      <section className="space-y-6 pt-10 text-center">
+        <span className="inline-block rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-medium text-accent">Solana community trading</span>
+        <h1 className="text-5xl leading-[1.04] font-extrabold sm:text-6xl">
+          Discover together.<br />Learn together.<br />Trade independently.
         </h1>
-        <p className="max-w-md text-lg text-muted">
+        <p className="mx-auto max-w-md text-lg text-muted">
           Trading rooms for Solana communities. Research tokens as a group with live data, then make your own call.
         </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/login?mode=signup" className="btn-primary">Create account</Link>
-          <Link href="/login" className="btn-ghost">Sign in</Link>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-semibold text-bg transition-transform hover:-translate-y-px">Create account</Link>
+          <Link href="/discover" className="btn-ghost">Browse public rooms</Link>
         </div>
-        <Link href="/discover" className="inline-block text-sm text-accent">Browse public rooms without an account</Link>
 
         {sample && (
-          <div className="card max-w-sm space-y-2">
+          <div className="glass mx-auto max-w-sm space-y-2 rounded-3xl p-4 text-left">
             <p className="text-xs text-muted">Live example from a token page</p>
             <div className="flex items-center gap-3">
               <TokenIcon symbol={sample.symbol} src={sample.image} />
@@ -85,8 +124,8 @@ export default async function Landing() {
         )}
       </section>
 
-      <section className="space-y-6">
-        <h2 className="text-3xl font-semibold">How it works</h2>
+      <section id="how" className="scroll-mt-6 space-y-6">
+        <h2 className="text-3xl font-bold">How it works</h2>
         <ol className="space-y-6">
           {STEPS.map(([title, text], i) => (
             <li key={title} className="flex gap-4">
@@ -100,20 +139,25 @@ export default async function Landing() {
         </ol>
       </section>
 
-      <section className="space-y-6">
-        <h2 className="text-3xl font-semibold">What you get</h2>
-        <div className="divide-y divide-line border-y border-line">
-          {FEATURES.map(([title, text]) => (
-            <div key={title} className="space-y-1 py-5">
-              <h3 className="font-semibold">{title}</h3>
-              <p className="max-w-lg text-muted">{text}</p>
+      <section id="features" className="scroll-mt-6 space-y-6">
+        <h2 className="text-3xl font-bold">What you get</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {FEATURES.map(([title, text], i) => (
+            <div key={title} className="flex gap-4 rounded-3xl border border-line bg-surface p-4 transition-colors hover:border-accent/50">
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-raised text-ink">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[i]} /></svg>
+              </span>
+              <div className="space-y-1">
+                <h3 className="font-semibold">{title}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
       <section className="space-y-6">
-        <h2 className="text-3xl font-semibold">Who it’s for</h2>
+        <h2 className="text-3xl font-bold">Who it’s for</h2>
         <div className="space-y-3">
           {AUDIENCE.map(([title, text]) => (
             <div key={title} className="card space-y-1">
@@ -125,7 +169,7 @@ export default async function Landing() {
       </section>
 
       <section className="space-y-6">
-        <h2 className="text-3xl font-semibold">Where VEYRA is today</h2>
+        <h2 className="text-3xl font-bold">Where VEYRA is today</h2>
         <div className="space-y-5">
           {ROADMAP.map(([label, tone, items]) => (
             <div key={label} className={`space-y-2 border-l-[3px] pl-4 ${tone === "up" ? "border-l-up" : tone === "accent" ? "border-l-accent" : "border-l-line"}`}>
@@ -136,25 +180,15 @@ export default async function Landing() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-3xl font-semibold">Questions</h2>
-        <div className="divide-y divide-line border-y border-line">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                {q}
-                <span aria-hidden className="text-muted transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-2 max-w-lg text-muted">{a}</p>
-            </details>
-          ))}
-        </div>
+      <section id="faq" className="scroll-mt-6 space-y-5">
+        <h2 className="text-3xl font-bold">Questions</h2>
+        <Faq items={FAQ} />
       </section>
 
-      <section className="card space-y-4 py-8">
-        <h2 className="text-3xl font-semibold">Start with a room</h2>
-        <p className="max-w-md text-muted">Create an account, join a room and share your first idea in a few minutes.</p>
-        <Link href="/login?mode=signup" className="btn-primary">Create account</Link>
+      <section className="glass space-y-4 rounded-3xl px-5 py-8 text-center">
+        <h2 className="text-3xl font-bold">Start with a room</h2>
+        <p className="mx-auto max-w-md text-muted">Create an account, join a room and share your first idea in a few minutes.</p>
+        <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-semibold text-bg">Create account</Link>
       </section>
 
       <p className="text-xs text-muted">
