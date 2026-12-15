@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Item = readonly [string, string];
+type Item = readonly string[];
 
 export function Faq({ items }: { items: readonly Item[] }) {
   const [query, setQuery] = useState("");
