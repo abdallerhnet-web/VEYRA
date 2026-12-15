@@ -92,7 +92,7 @@ export default async function Landing() {
         </nav>
         <div className="flex flex-col items-center pt-14 text-center">
           <h1 className="fade-text text-[2.9rem] leading-[1.02] font-medium tracking-tight sm:text-7xl">
-            Discover together. Learn together. Trade independently.
+            Discover together.<br />Learn together.<br />Trade independently.
           </h1>
           <div aria-hidden className="mt-8 h-8 w-16 rounded-b-full bg-accent shadow-[0_0_40px_10px_rgb(138_180_255/0.55)]" />
           <div className="mt-8 flex flex-wrap justify-center gap-3">
