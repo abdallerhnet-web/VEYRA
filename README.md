@@ -32,7 +32,7 @@ Members connect a Wallet Standard or Mobile Wallet Adapter wallet, get a quote f
 ## Setup
 
 1. Create a project at supabase.com.
-2. SQL Editor: run `supabase/migrations/0001_stage1.sql`, then `supabase/migrations/0002_ideas.sql`, once each.
+2. SQL Editor: run `supabase/migrations/0001_stage1.sql`, then `0002_ideas.sql`, then `0003_signup_username.sql`, once each.
 3. Authentication > URL Configuration: set **Site URL** to your app URL and add `<app URL>/auth/confirm**` under **Redirect URLs** (do this for localhost and production).
 4. Copy the project URL and publishable key from Project Settings > API Keys.
 
