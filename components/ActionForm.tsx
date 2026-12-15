@@ -18,7 +18,7 @@ export function ActionForm({
     <form action={formAction} className={className}>
       {children}
       {state.error && <p role="alert" className="text-sm text-down">{state.error}</p>}
-      {state.message && <p role="status" className="text-sm text-accent">{state.message}</p>}
+      {state.message && <p role="status" className="text-sm text-up">{state.message}</p>}
     </form>
   );
 }

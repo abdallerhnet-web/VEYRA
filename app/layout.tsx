@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import Link from "next/link";
+import { NavLinks } from "@/components/NavLinks";
 import { Logo } from "@/components/Logo";
 import { isConfigured } from "@/lib/env";
 import "./globals.css";
@@ -10,6 +12,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0a0d0e" };
 
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-display", display: "swap" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--f-body", display: "swap" });
+
 const NAV = [
   { href: "/", label: "Discover" },
   { href: "/tokens", label: "Tokens" },
@@ -19,13 +24,11 @@ const NAV = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-dvh pb-24 sm:pb-8">
         <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <Link href="/" aria-label="VEYRA home"><Logo /></Link>
-          <nav className="hidden gap-6 text-sm text-muted sm:flex">
-            {NAV.map((item) => <Link key={item.href} href={item.href} className="hover:text-ink">{item.label}</Link>)}
-          </nav>
+          <nav className="hidden gap-7 sm:flex"><NavLinks items={NAV} variant="top" /></nav>
         </header>
         <main className="mx-auto max-w-3xl space-y-6 px-4">
           {isConfigured ? children : (
@@ -35,8 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           )}
         </main>
-        <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden">
-          {NAV.map((item) => <Link key={item.href} href={item.href} className="py-4 text-center text-sm font-medium">{item.label}</Link>)}
+        <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+          <NavLinks items={NAV} variant="bottom" />
         </nav>
       </body>
     </html>

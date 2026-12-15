@@ -17,18 +17,18 @@ export const members = (n: number) => `${n} ${n === 1 ? "member" : "members"}`;
 
 export function RoomList({ rooms }: { rooms: RoomSummary[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <ul className="divide-y divide-line border-y border-line">
       {rooms.map((room) => (
         <li key={room.id}>
-          <Link href={`/r/${room.slug}`} className="card flex items-center gap-3 transition-colors hover:border-accent/50">
+          <Link href={`/r/${room.slug}`} className="flex items-center gap-3.5 py-3.5 transition-colors hover:bg-surface/60">
             <RoomAvatar name={room.name} path={room.image_path} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{room.name}</span>
               <span className="block truncate text-sm text-muted">{room.description || "No description yet"}</span>
-              <span className="mt-1 block text-xs text-muted">
-                {members(room.member_count)}
-                {room.is_private && " · Private"}
-              </span>
+            </span>
+            <span className="shrink-0 text-right text-xs text-muted">
+              <span className="num block text-sm text-ink">{room.member_count}</span>
+              {room.is_private ? "private" : room.member_count === 1 ? "member" : "members"}
             </span>
           </Link>
         </li>
@@ -38,5 +38,5 @@ export function RoomList({ rooms }: { rooms: RoomSummary[] }) {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="card border-dashed py-8 text-center text-sm text-muted">{children}</p>;
+  return <p className="rounded-2xl border border-dashed border-line py-8 text-center text-sm text-muted">{children}</p>;
 }

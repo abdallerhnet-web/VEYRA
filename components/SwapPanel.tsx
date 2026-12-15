@@ -227,7 +227,7 @@ function Swap({ token }: { token: Coin }) {
       {busy && !quote && <p role="status" className="text-sm text-muted">{busy}</p>}
       {error && <p role="alert" className="text-sm text-down">{error}</p>}
       {outcome && (
-        <div role="status" className={`text-sm ${outcome.kind === "success" ? "text-accent" : "text-down"}`}>
+        <div role="status" className={`text-sm ${outcome.kind === "success" ? "text-up" : "text-down"}`}>
           <p>{outcome.text}{outcome.kind === "unknown" && " Check your wallet balance and Solscan before trying again, so you do not swap twice."}</p>
           {outcome.signature && (
             <a className="underline" href={`https://solscan.io/tx/${outcome.signature}`} target="_blank" rel="noreferrer">View on Solscan</a>

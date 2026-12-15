@@ -31,8 +31,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   return (
     <>
       <section className="space-y-2 pt-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Discover together.<br />Trade independently.</h1>
-        <p className="text-muted">Trading rooms for research and discussion on Solana.</p>
+        <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl">Discover together.<br />Learn together.<br /><span className="text-muted">Trade independently.</span></h1>
+        <p className="max-w-md text-muted">Share token research with your community, check the live data, and swap from your own wallet.</p>
       </section>
       <form action="/" className="flex gap-2" role="search">
         <input name="q" defaultValue={q} placeholder="Search rooms" aria-label="Search rooms" className="input min-w-0 flex-1" />

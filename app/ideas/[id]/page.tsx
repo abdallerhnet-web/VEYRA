@@ -40,8 +40,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <Link href={`/r/${idea.room.slug}`} className="text-sm text-accent">← {idea.room.name}</Link>
-      <IdeaList ideas={[idea]} />
-      <p className="whitespace-pre-wrap break-words">{idea.reasoning}</p>
+      <IdeaList ideas={[idea]} expanded />
       <Link href={`/tokens/${idea.mint}`} className="btn-primary">Research and swap</Link>
       <section className="space-y-3">
         <h2 className="font-semibold">Discussion</h2>

@@ -13,7 +13,7 @@ export function TokenIcon({ symbol, src, size = 40 }: { symbol: string; src: str
 }
 
 export const Change = ({ value }: { value: number | null }) =>
-  value === null ? null : <span className={value < 0 ? "text-down" : "text-accent"}>{percent(value)}</span>;
+  value === null ? null : <span className={value < 0 ? "text-down" : "text-up"}>{percent(value)}</span>;
 
 export function Source({ at }: { at?: string }) {
   return (
