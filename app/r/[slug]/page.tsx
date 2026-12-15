@@ -49,7 +49,7 @@ export default async function Room({ params }: { params: Promise<{ slug: string 
       <section className="flex items-start gap-4">
         <RoomAvatar name={room.name} path={room.image_path} size={72} />
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold break-words">{room.name}</h1>
+          <h1 className="text-4xl leading-[1.08] font-light tracking-tight break-words">{room.name}</h1>
           <p className="text-sm text-muted">
             by @{name(room.owner)} · {members(room.member_count)} · {room.is_private ? "Private" : "Public"}
           </p>

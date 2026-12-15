@@ -29,7 +29,7 @@ export function NavLinks({ items, variant }: { items: Item[]; variant: "top" | "
         const cls =
           variant === "top"
             ? `text-sm transition-colors ${active ? "text-ink" : "text-muted hover:text-ink"}`
-            : `flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-medium transition-colors ${active ? "bg-raised text-ink" : "text-muted"}`;
+            : `flex flex-col items-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-medium transition-colors ${active ? "bg-white/10 text-ink" : "text-muted"}`;
         return (
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={cls}>
             {variant === "bottom" && <Icon name={item.icon} />}

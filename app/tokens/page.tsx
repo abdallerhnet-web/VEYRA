@@ -15,10 +15,10 @@ export default async function Tokens({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Research a token</h1>
-      <form action="/tokens" role="search" className="flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Name, ticker or mint address" aria-label="Search Solana tokens" className="input min-w-0 flex-1" />
-        <button className="btn-primary">Search</button>
+      <h1 className="text-4xl leading-[1.08] font-light tracking-tight">Research a token</h1>
+      <form action="/tokens" role="search" className="glass flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-5 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20">
+        <input name="q" defaultValue={q} placeholder="Name, ticker or mint address" aria-label="Search Solana tokens" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted" />
+        <button className="btn-primary min-h-10 px-5 text-sm">Search</button>
       </form>
       {!result ? (
         <Empty>Search Solana tokens to see live data, share an idea or swap.</Empty>
@@ -29,7 +29,7 @@ export default async function Tokens({ searchParams }: { searchParams: Promise<{
       ) : (
         <section className="space-y-2">
           <p className="text-xs text-muted">Tickers can be copied. Check the mint address before you trade.</p>
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="divide-y divide-white/10 overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04]">
             {result.data.tokens.map((token) => (
               <li key={token.mint}>
                 <Link href={`/tokens/${token.mint}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-raised/60">

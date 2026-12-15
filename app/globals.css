@@ -15,16 +15,16 @@
 
 html { color-scheme: dark; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { @apply bg-bg font-sans text-ink antialiased; }
+body { @apply bg-bg font-sans text-ink antialiased; background-image: radial-gradient(ellipse 130% 360px at 50% 0%, rgb(43 111 124 / 0.38), rgb(28 63 110 / 0.22) 55%, transparent 100%); background-repeat: no-repeat; }
 h1, h2, .display { font-family: var(--f-display), var(--f-body), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line bg-surface p-4; }
-  .input { @apply w-full rounded-xl border border-line bg-raised px-3.5 py-3 text-base text-ink placeholder:text-muted; }
-  .btn-primary { @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-5 font-semibold text-bg transition-opacity hover:opacity-90 disabled:opacity-50; }
-  .btn-ghost { @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-raised/40 px-5 font-medium transition-colors hover:bg-raised disabled:opacity-50; }
+  .card { @apply rounded-3xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur; }
+  .input { @apply w-full rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-base text-ink placeholder:text-muted; }
+  .btn-primary { @apply inline-flex min-h-12 items-center justify-center rounded-full bg-[#dbe9ff] px-6 font-bold text-[#0c1630] transition-opacity hover:opacity-90 disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex min-h-12 items-center justify-center rounded-full border border-white/40 px-6 font-medium transition-colors hover:bg-white/10 disabled:opacity-50; }
   .label { @apply mb-1.5 block text-sm text-muted; }
 }
 

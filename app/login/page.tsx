@@ -14,7 +14,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="mx-auto max-w-sm space-y-4">
-      <h1 className="text-2xl font-semibold">{signup ? "Create your account" : "Welcome back"}</h1>
+      <h1 className="text-4xl leading-[1.08] font-light tracking-tight">{signup ? "Create your account" : "Welcome back"}</h1>
       {params.error === "confirm" && (
         <p role="alert" className="text-sm text-down">That confirmation link failed or expired. Open it in the same browser you signed up in, or try signing in.</p>
       )}

@@ -40,7 +40,7 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
       <section className="flex items-center gap-3">
         <TokenIcon symbol={token.symbol} src={token.image} size={56} />
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold break-words">{token.symbol}</h1>
+          <h1 className="text-4xl leading-[1.08] font-light tracking-tight break-words">{token.symbol}</h1>
           <p className="truncate text-sm text-muted">{token.name}</p>
         </div>
       </section>

@@ -21,7 +21,7 @@ export default async function Invite({ params }: { params: Promise<{ code: strin
     <div className="card mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">
       <RoomAvatar name={room.name} path={room.image_path} size={72} />
       <p className="text-sm text-muted">You are invited to</p>
-      <h1 className="text-2xl font-semibold break-words">{room.name}</h1>
+      <h1 className="text-4xl leading-[1.08] font-light tracking-tight break-words">{room.name}</h1>
       {room.description && <p className="text-sm text-muted break-words">{room.description}</p>}
       <p className="text-xs text-muted">{members(room.member_count)}</p>
       <ActionForm action={joinByInvite} className="space-y-2">

@@ -38,5 +38,5 @@ export function RoomList({ rooms }: { rooms: RoomSummary[] }) {
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-2xl border border-dashed border-line py-8 text-center text-sm text-muted">{children}</p>;
+  return <p className="rounded-3xl border border-white/10 bg-white/[0.03] py-8 text-center text-sm text-muted">{children}</p>;
 }

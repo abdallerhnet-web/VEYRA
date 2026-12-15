@@ -27,7 +27,7 @@ export default async function Profile() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">@{profile.data.username}</h1>
+      <h1 className="text-4xl leading-[1.08] font-light tracking-tight">@{profile.data.username}</h1>
       <ActionForm action={updateUsername} className="space-y-2">
         <label className="block"><span className="label">Username</span>
           <input name="username" defaultValue={profile.data.username} required pattern="[a-z0-9_]{3,20}" autoCapitalize="none" className="input" /></label>

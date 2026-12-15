@@ -32,17 +32,17 @@ export default async function Discover({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <section className="space-y-2 pt-2">
-        <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl">Discover together.<br />Learn together.<br /><span className="text-muted">Trade independently.</span></h1>
-        <p className="max-w-md text-muted">Share token research with your community, check the live data, and swap from your own wallet.</p>
+      <section className="space-y-3 pt-2">
+        <h1 className="text-5xl leading-[1.04] font-light tracking-tight">Discover rooms</h1>
+        <p className="max-w-md text-lg font-light text-muted">Join a community, share token research and swap from your own wallet.</p>
       </section>
-      <form action="/discover" className="flex gap-2" role="search">
-        <input name="q" defaultValue={q} placeholder="Search rooms" aria-label="Search rooms" className="input min-w-0 flex-1" />
-        <button className="btn-ghost">Search</button>
+      <form action="/discover" role="search" className="glass flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-5 focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20">
+        <input name="q" defaultValue={q} placeholder="Search rooms" aria-label="Search rooms" className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted" />
+        <button className="btn-primary min-h-10 px-5 text-sm">Search</button>
       </form>
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold">{q ? `Results for “${q}”` : "Popular rooms"}</h2>
+          <h2 className="text-xl font-medium">{q ? `Results for “${q}”` : "Popular rooms"}</h2>
           <Link href="/rooms/new" className="text-sm font-medium text-accent">New room</Link>
         </div>
         {rooms.length ? <RoomList rooms={rooms} /> : (
@@ -51,7 +51,7 @@ export default async function Discover({ searchParams }: { searchParams: Promise
       </section>
       {recent && (
         <section className="space-y-3">
-          <h2 className="font-semibold">Recent trade ideas</h2>
+          <h2 className="text-xl font-medium">Recent trade ideas</h2>
           {recent.error ? (
             <p role="alert" className="text-sm text-down">Could not load ideas.</p>
           ) : recent.data.length ? (

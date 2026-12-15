@@ -12,7 +12,7 @@ export default async function NewRoom() {
 
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <h1 className="text-2xl font-semibold">New room</h1>
+      <h1 className="text-4xl leading-[1.08] font-light tracking-tight">New room</h1>
       <ActionForm action={createRoom} className="space-y-4">
         <label className="block"><span className="label">Name</span>
           <input name="name" required minLength={3} maxLength={50} className="input" /></label>
