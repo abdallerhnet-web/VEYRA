@@ -14,6 +14,8 @@ Community trading rooms on Solana. Next.js, TypeScript, Tailwind CSS, Supabase.
 | Wallet connect and swaps (Jupiter) | Built, needs `JUPITER_API_KEY`. Not yet tested with a real swap |
 | Profile images | Not built |
 
+Planned next, not yet built: see [ROADMAP.md](ROADMAP.md).
+
 ## How CoinGecko API is used
 
 Server side only, on Solana onchain endpoints:
