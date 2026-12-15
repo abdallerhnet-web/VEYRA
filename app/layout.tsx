@@ -16,7 +16,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-display
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--f-body", display: "swap" });
 
 const NAV = [
-  { href: "/", label: "Discover" },
+  { href: "/discover", label: "Discover" },
   { href: "/tokens", label: "Tokens" },
   { href: "/rooms/new", label: "Create" },
   { href: "/profile", label: "Profile" },

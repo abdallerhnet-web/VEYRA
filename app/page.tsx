@@ -1,64 +1,47 @@
 import Link from "next/link";
-import { IDEA_COLUMNS, IdeaList, type Idea } from "@/components/IdeaList";
-import { Empty, ROOM_COLUMNS, RoomList } from "@/components/RoomList";
+import { redirect } from "next/navigation";
 import { isConfigured } from "@/lib/env";
-import { createClient } from "@/lib/supabase/server";
-import { searchTerm } from "@/lib/validation";
+import { getUserId } from "@/lib/supabase/server";
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+const POINTS = [
+  ["Check the token before you trade", "Live price, market cap, liquidity, holders and plain warnings, straight from CoinGecko."],
+  ["Share ideas with your community", "Post a token as bullish or bearish, explain why, and talk it through in the room."],
+  ["Swap from your own wallet", "Pick your own amount and approve every trade yourself. VEYRA never holds your keys."],
+];
+
+export default async function Landing() {
   if (!isConfigured) return null;
-  const q = searchTerm((await searchParams).q);
-  const supabase = await createClient();
-  let query = supabase
-    .from("rooms")
-    .select(ROOM_COLUMNS)
-    .eq("is_private", false)
-    .order("member_count", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(20);
-  if (q) query = query.ilike("name", `%${q}%`);
-  const { data: rooms, error } = await query;
-  if (error) throw new Error("Could not load rooms");
-  const recent = q
-    ? null
-    : await supabase
-        .from("trade_ideas")
-        .select(`${IDEA_COLUMNS}, room:rooms!inner(name, is_private)`)
-        .eq("room.is_private", false)
-        .order("created_at", { ascending: false })
-        .limit(5);
+  if (await getUserId()) redirect("/discover");
 
   return (
     <>
-      <section className="space-y-2 pt-2">
-        <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl">Discover together.<br />Learn together.<br /><span className="text-muted">Trade independently.</span></h1>
-        <p className="max-w-md text-muted">Share token research with your community, check the live data, and swap from your own wallet.</p>
-      </section>
-      <form action="/" className="flex gap-2" role="search">
-        <input name="q" defaultValue={q} placeholder="Search rooms" aria-label="Search rooms" className="input min-w-0 flex-1" />
-        <button className="btn-ghost">Search</button>
-      </form>
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold">{q ? `Results for “${q}”` : "Popular rooms"}</h2>
-          <Link href="/rooms/new" className="text-sm font-medium text-accent">New room</Link>
+      <section className="space-y-5 pt-6 pb-2">
+        <h1 className="text-5xl leading-[1.02] font-semibold sm:text-6xl">
+          Discover together.<br />Learn together.<br /><span className="text-muted">Trade independently.</span>
+        </h1>
+        <p className="max-w-md text-lg text-muted">
+          Trading rooms for Solana communities. Research tokens as a group, then make your own call.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/login?mode=signup" className="btn-primary">Create account</Link>
+          <Link href="/login" className="btn-ghost">Sign in</Link>
         </div>
-        {rooms.length ? <RoomList rooms={rooms} /> : (
-          <Empty>{q ? "No public rooms match that search." : "No public rooms yet. Create the first one."}</Empty>
-        )}
+        <Link href="/discover" className="inline-block text-sm text-accent">Browse public rooms without an account</Link>
       </section>
-      {recent && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">Recent trade ideas</h2>
-          {recent.error ? (
-            <p role="alert" className="text-sm text-down">Could not load ideas.</p>
-          ) : recent.data.length ? (
-            <IdeaList ideas={recent.data as unknown as Idea[]} />
-          ) : (
-            <Empty>No ideas shared yet.</Empty>
-          )}
-        </section>
-      )}
+
+      <section className="divide-y divide-line border-y border-line">
+        {POINTS.map(([title, text]) => (
+          <div key={title} className="space-y-1 py-5">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <p className="max-w-lg text-muted">{text}</p>
+          </div>
+        ))}
+      </section>
+
+      <p className="pb-4 text-xs text-muted">
+        For adults aged 18+. Not financial advice. Crypto is risky and you can lose money. Market data by{" "}
+        <a className="underline" href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>, swaps by Jupiter.
+      </p>
     </>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { authenticate } from "@/app/actions";
 import { ActionForm, Submit } from "@/components/ActionForm";
+import { PasswordField } from "@/components/PasswordField";
 import { safeNext } from "@/lib/validation";
 
 export const metadata = { title: "Sign in" };
@@ -22,8 +23,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <input type="hidden" name="mode" value={signup ? "signup" : "signin"} />
         <label className="block"><span className="label">Email</span>
           <input name="email" type="email" required autoComplete="email" className="input" /></label>
-        <label className="block"><span className="label">Password (8+ characters)</span>
-          <input name="password" type="password" required minLength={8} autoComplete={signup ? "new-password" : "current-password"} className="input" /></label>
+        <PasswordField signup={signup} />
         {signup && (
           <label className="flex items-center gap-2 text-sm text-muted">
             <input name="adult" type="checkbox" required className="size-5 accent-accent" /> I am 18 or older
