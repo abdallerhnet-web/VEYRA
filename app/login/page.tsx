@@ -21,12 +21,18 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <ActionForm key={signup ? "signup" : "signin"} action={authenticate} className="space-y-3">
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="mode" value={signup ? "signup" : "signin"} />
+        {signup && (
+          <label className="block"><span className="label">Username (3–20 letters, numbers or _)</span>
+            <input name="username" required pattern="[A-Za-z0-9_]{3,20}" autoCapitalize="none" autoComplete="username" className="input" /></label>
+        )}
         <label className="block"><span className="label">Email</span>
           <input name="email" type="email" required autoComplete="email" className="input" /></label>
-        <PasswordField signup={signup} />
+        <PasswordField autoComplete={signup ? "new-password" : "current-password"} />
+        {signup && <PasswordField name="confirm" label="Confirm password" autoComplete="new-password" />}
         {signup && (
-          <label className="flex items-center gap-2 text-sm text-muted">
-            <input name="adult" type="checkbox" required className="size-5 accent-accent" /> I am 18 or older
+          <label className="flex items-start gap-2 text-sm text-muted">
+            <input name="adult" type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-accent" />
+            <span>I am 18 or older and agree to the <Link href="/terms" className="text-accent underline">Terms</Link>.</span>
           </label>
         )}
         <Submit>{signup ? "Sign up" : "Sign in"}</Submit>

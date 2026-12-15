@@ -21,11 +21,16 @@ export async function authenticate(_: FormState, form: FormData): Promise<FormSt
 
   const supabase = await createClient();
   if (form.get("mode") === "signup") {
-    if (form.get("adult") !== "on") return { error: "You must be 18 or older to join VEYRA." };
+    if (form.get("adult") !== "on") return { error: "You must be 18 or older and accept the Terms to join VEYRA." };
+    const username = text(form, "username").toLowerCase();
+    if (!USERNAME_RE.test(username)) return { error: "Username must be 3–20 letters, numbers or underscores." };
+    if (password !== String(form.get("confirm") ?? "")) return { error: "The two passwords do not match." };
+    const taken = await supabase.from("profiles").select("id").eq("username", username).maybeSingle();
+    if (taken.data) return { error: "That username is taken. Try another." };
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}` },
+      options: { data: { username }, emailRedirectTo: `${SITE_URL}/auth/confirm?next=${encodeURIComponent(next)}` },
     });
     if (error) return { error: error.message };
     if (!data.session) return { message: "Check your email to confirm your account." };
