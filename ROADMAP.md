@@ -1,79 +1,252 @@
 # VEYRA roadmap
 
-**Everything below is planned. None of it is built, and none of it appears in the app.**
-This file is the only change made for this roadmap. The hackathon MVP is unchanged.
+> **Everything here is planned unless the README status table says it is live.** The current hackathon app is unchanged by this document.
 
-Vision: VEYRA becomes a social trading platform where people discover tokens, understand risks, learn from communities, and build a reputation based on real performance and contribution.
+## Master product roadmap 2026–2027
 
-Rules for all phases:
-- Do not break the existing app, database or integrations. Reuse CoinGecko and Jupiter where practical.
-- Before building each phase, inspect the current code and database, then propose the design.
-- No fake UI. Nothing is shown to users until it works.
-- Nothing trades for the user. Every swap is approved in the user's own wallet.
+Vision: Discover together. Decide together. Trade with evidence.
 
-Estimate for a first release of all four phases: about 2 to 3 weeks, depending on API access, the existing architecture and testing. Allow more if data providers cause complications.
+The roadmap is organized by quarter, with realistic development priorities. Q4 2026 is intentionally small because little time remains in the year.
 
-## Phase 1: AI Security Guard
+All features below are planned unless already implemented in the current application.
 
-Before a Jupiter swap, investigate the token and the proposed transaction and explain the risks.
+Q4 2026 — MVP COMPLETION & FOUNDATION
 
-Evidence to check:
-- Token mint and identity
-- Mint and freeze authorities
-- Holder concentration and suspicious wallet distribution
-- Liquidity and liquidity risks
-- Market cap, volume and price movement
-- Jupiter quote: price impact, route and fees
-- Transaction simulation result
+Objective: Stabilize VEYRA and prepare for its next development phase.
 
-Behaviour:
-- Warn clearly about critical risks. Do not automatically block every risky token. The user decides.
-- A failed transaction simulation must prevent signing.
-- Deterministic checks and data retrieval come first. The AI only explains the evidence.
+1. Complete and stabilize the current VEYRA MVP.
+2. Fix remaining bugs and verify existing CoinGecko and Jupiter integrations.
+3. Improve token research presentation and basic token information.
+4. Finalize public community rooms, trade ideas and discussions.
+5. Prepare the technical foundation for future wallet verification.
+6. Document the post-hackathon architecture and development requirements.
 
-Reusable today: the risk checks in `lib/token.ts` and the quote details already shown in `components/SwapPanel.tsx`.
+Deliverable: A stable, working VEYRA MVP with a clear development foundation.
 
-## Phase 2: Token charts and dedicated token pages
+Do not attempt to build the advanced roadmap features in the remaining days of Q4.
 
-- One reusable token page for every token, linked from every mention in rooms and ideas
-- Name, symbol, logo, price, 24h change, market cap, liquidity and volume
-- Interactive price chart with 1H, 4H, 1D, 1W and 1M, where the provider supports them
-- Buy and sell through Jupiter
-- Research chart and data providers (for example DexScreener or Birdeye) before choosing one. Keep CoinGecko where it fits.
+Q1 2027 — INTELLIGENCE, TRANSPARENCY & BEGINNER EXPERIENCE
 
-Reusable today: `app/tokens/[mint]/page.tsx` is already the base of this page.
+Objective: Make VEYRA a trusted place to discover tokens, investigate risks and learn trading.
 
-## Phase 3: Community reputation engine
+1. Token Intelligence & Market Snapshot
 
-Each community gets a visible score, tier and breakdown.
+- Dedicated token pages.
+- Live token charts.
+- Price, market cap, liquidity and volume.
+- Pool age and holder concentration.
+- Developer holdings.
+- Why It Moved explanations.
+- Token links throughout community rooms.
 
-- Proposed weighting, to be tested before it is final: 60% trading performance, 40% community quality
-- Trading performance: verified ideas and outcomes, win/loss record, average return, consistency, meaningful sample size
-- Community quality: discussion usefulness, genuine participation, helpful research, member retention, constructive engagement
-- Proposed tiers: Bronze, Silver, Gold, Platinum, Diamond
+2. AI Security Guard
 
-Integrity requirements:
-- Timestamp ideas before outcomes are known
-- Record losses as well as wins, and prevent deleting losing ideas
-- Do not count unverified performance claims
-- Account for fees and realistic execution where possible
-- Discourage fake engagement, bots and manipulation
-- Show sample size and verification status
-- A high score never implies guaranteed future profit
+- AI token investigations.
+- Holder concentration analysis.
+- Liquidity and developer risk signals.
+- Pre-swap security checks.
+- Jupiter quote and price-impact analysis.
+- Transaction simulation.
+- Evidence-based risk explanations.
 
-Known prerequisites found in the current code (not changed yet):
-- Authors and room owners can currently delete ideas. That has to change before any performance is scored, or losses could be hidden.
-- Ideas store a mint, outlook and reasoning, but not the price at posting time. That price must be recorded server side.
-- There is no link between an idea and a real trade, so "verified" needs a design.
+3. Public Wallet Verification
 
-## Phase 4: AI Trading Assistant
+- Public wallet profiles.
+- Wallet ownership verification through signatures.
+- Verified trader profiles.
+- On-chain trading history.
+- Developer wallet identification.
+- Links to blockchain explorers.
+- Clear distinction between verified and unverified wallets.
 
-- Chat interface that explains tokens, risks, market moves and shared trade ideas
-- Explains why a token or trade received its risk assessment
-- Context-aware of the token or community being viewed
-- A bounded agent with defined tools, including the Phase 1 investigation tools. Not an unrestricted trading bot.
-- Uses real data only. It never invents statistics, never calls a token safe without evidence, and never presents predictions as guaranteed.
+All verified traders, developers and community trade proposers must disclose the relevant public trading wallets. Never request private keys or seed phrases.
 
-## Notes
+4. Practice Trading
 
-- The free CoinGecko Analyst access from the hackathon ends on 31 December 2026. Plan data costs before building these phases.
+- $10,000 virtual starting balance.
+- Real Solana market prices.
+- Simulated buys and sells.
+- Virtual portfolio.
+- Profit and loss tracking.
+- Trading history.
+- Beginner-friendly trading education.
+- Practice leaderboard.
+
+Clearly distinguish simulated trading from real trading.
+
+Q1 deliverable: Users can investigate tokens, verify relevant wallets and practise trading real market movements without risking money.
+
+Q2 2027 — COMMUNITY-POWERED TRADING
+
+Objective: Turn VEYRA communities into transparent decision-making environments.
+
+1. Community Token Voting
+
+- Token nominations.
+- Community voting rounds.
+- Live vote counts.
+- Voting deadlines.
+- One verified member, one vote.
+- Minimum voting quorum.
+- AI research on nominated tokens.
+- Transparent voting results.
+
+The token with the highest valid vote count wins.
+
+2. Shared Community Buy Pool
+
+- Voluntary member contributions.
+- Transparent pool balances.
+- Secure on-chain escrow.
+- Winning token purchases through Jupiter.
+- Contributor ownership and allocation.
+- Refunds for unsuccessful rounds.
+- Transaction history.
+- Shared community portfolio.
+- Portfolio value and profit/loss tracking.
+
+Voting power must not automatically increase with money contributed.
+
+Before real funds are accepted, establish secure escrow, refund mechanisms, ownership rules and appropriate legal and security reviews.
+
+3. Developer Sell Alerts
+
+- Verified developer wallet monitoring.
+- Detection of qualifying sell transactions.
+- Telegram and in-app alerts.
+- Historical wallet activity.
+- Protection against false sell detections.
+
+4. Advanced Practice Trading
+
+- Stop-loss and take-profit.
+- Limit orders.
+- DCA simulations.
+- Simulated copy-trading.
+- Community practice competitions.
+- Advanced portfolio analytics.
+
+Q2 deliverable: Communities can nominate tokens, vote, practise collective decisions and participate in transparent pooled purchasing.
+
+Q3 2027 — AUTOMATION, REPUTATION & AI ECOSYSTEM
+
+Objective: Introduce advanced automation and build accountability across VEYRA.
+
+1. Developer Auto-Sell
+
+- Optional automatic selling when a tracked developer wallet sells.
+- User-defined sell percentages.
+- Minimum developer sell thresholds.
+- Maximum slippage controls.
+- Minimum liquidity requirements.
+- Secure transaction delegation.
+- Revocable authorization.
+- Transaction simulation.
+- Execution history and notifications.
+
+Auto-sell must be opt-in. Users must never surrender their private keys.
+
+2. VEYRA Community Reputation Engine
+
+Evaluate communities using both trading performance and community quality.
+
+Proposed weighting:
+
+- 60% trading performance.
+- 40% community quality.
+
+Trading performance:
+
+- Verified winning and losing trade ideas.
+- Average returns.
+- Consistency.
+- Performance over time.
+
+Community quality:
+
+- Quality of discussions.
+- Useful research.
+- Genuine participation.
+- Member retention.
+- Educational contributions.
+
+Reputation tiers:
+
+- Bronze.
+- Silver.
+- Gold.
+- Platinum.
+- Diamond.
+
+Display transparent score breakdowns and verified performance records.
+
+Never delete losses or reward fabricated performance.
+
+3. AI Trading Assistant
+
+- Conversational AI interface.
+- Token comparisons.
+- Market research.
+- Wallet activity explanations.
+- Trade idea analysis.
+- Community research.
+- Practice trading performance explanations.
+- Context-aware assistance.
+
+The AI should retrieve evidence using defined tools and explain its findings. It must not promise profits or execute autonomous trades.
+
+4. Community Practice Ecosystem
+
+- Virtual group portfolios.
+- Weekly competitions.
+- Community trading challenges.
+- Practice leaderboards.
+- Historical community performance.
+- Educational progression for beginners.
+
+Q3 deliverable: VEYRA becomes a more intelligent, automated and reputation-driven social trading ecosystem.
+
+---
+
+PRODUCT-WIDE RULES
+
+1. Transparency: Relevant verified traders and developers disclose public wallets.
+2. Security: Never collect private keys or seed phrases.
+3. User control: Real-money transactions require explicit authorization.
+4. Evidence: AI analysis and reputation scores must be grounded in data.
+5. Fairness: Voting and reputation must resist manipulation.
+6. Education: Beginners can practise before risking real funds.
+7. Accountability: Record losses as well as wins.
+8. Accuracy: Never present planned features as completed features.
+
+IMPLEMENTATION APPROACH
+
+Before starting each quarter:
+
+- Audit the existing codebase.
+- Check existing database tables and integrations.
+- Identify technical dependencies.
+- Estimate the work.
+- Define acceptance criteria.
+- Review security and legal requirements.
+- Build and test incrementally.
+
+The quarterly targets are planning goals, not guaranteed launch dates. Security-sensitive features may require additional time.
+
+THE LONG-TERM VISION
+
+VEYRA becomes a social trading ecosystem where people discover tokens, investigate opportunities, learn with virtual funds, vote together, contribute voluntarily, trade transparently and build reputation through verifiable performance.
+
+VEYRA — Discover together. Decide together. Trade with evidence.
+---
+
+## Known prerequisites in the current code
+
+Found while reading the codebase. None are changed yet.
+
+- Authors and room owners can delete trade ideas. This must be removed before any performance is scored, or losses could be hidden (rule 7, accountability).
+- Ideas store the mint, outlook and reasoning, but not the token price at posting time. It must be recorded server side.
+- Nothing links an idea to a real trade, so "verified" performance needs a design.
+- Wallet connection exists, but wallets are not linked to profiles. Signature-based verification (Q1) needs a new table.
+- The landing page currently lists copy trading and automated trading under "Not planned". This roadmap now includes simulated copy-trading (Q2) and opt-in developer auto-sell (Q3), so that line must be updated before those phases ship.
+- The free CoinGecko Analyst access from the hackathon ends on 31 December 2026. Plan data costs before Q1.
