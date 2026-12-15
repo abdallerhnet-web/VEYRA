@@ -16,18 +16,18 @@ export const viewport: Viewport = { themeColor: "#0a0d0e" };
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-display", display: "swap" });
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--f-body", display: "swap" });
 
-const NAV = [
-  { href: "/discover", label: "Discover" },
-  { href: "/tokens", label: "Tokens" },
-  { href: "/rooms/new", label: "Create" },
-  { href: "/profile", label: "Profile" },
+const NAV: { href: string; label: string; icon: "discover" | "tokens" | "create" | "profile" }[] = [
+  { href: "/discover", icon: "discover", label: "Discover" },
+  { href: "/tokens", icon: "tokens", label: "Tokens" },
+  { href: "/rooms/new", icon: "create", label: "Create" },
+  { href: "/profile", icon: "profile", label: "Profile" },
 ];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const signedIn = isConfigured && Boolean(await getUserId());
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className={`min-h-dvh ${signedIn ? "pb-24" : "pb-8"} sm:pb-8`}>
+      <body className={`min-h-dvh ${signedIn ? "pb-28" : "pb-8"} sm:pb-8`}>
         <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <Link href="/" aria-label="VEYRA home"><Logo /></Link>
           {signedIn && <nav className="hidden gap-7 sm:flex"><NavLinks items={NAV} variant="top" /></nav>}
@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           )}
         </main>
-        {signedIn && <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+        {signedIn && <nav className="fixed inset-x-3 bottom-3 z-10 mb-[env(safe-area-inset-bottom)] grid grid-cols-4 gap-1 rounded-full border border-line bg-surface/90 p-1.5 shadow-lg shadow-black/40 backdrop-blur sm:hidden">
           <NavLinks items={NAV} variant="bottom" />
         </nav>}
       </body>

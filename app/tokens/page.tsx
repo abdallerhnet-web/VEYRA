@@ -29,21 +29,19 @@ export default async function Tokens({ searchParams }: { searchParams: Promise<{
       ) : (
         <section className="space-y-2">
           <p className="text-xs text-muted">Tickers can be copied. Check the mint address before you trade.</p>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {result.data.tokens.map((token) => (
               <li key={token.mint}>
-                <Link href={`/tokens/${token.mint}`} className="card flex items-center gap-3 hover:border-accent/50">
-                  <TokenIcon symbol={token.symbol} src={token.image} />
+                <Link href={`/tokens/${token.mint}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-raised/60">
+                  <TokenIcon symbol={token.symbol} src={token.image} size={44} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{token.symbol} · {token.name}</span>
-                    <span className="block truncate text-xs text-muted">
-                      {token.mint.slice(0, 6)}…{token.mint.slice(-6)}
-                    </span>
-                    <span className="block text-xs text-muted">Liquidity {usd(token.liquidityUsd)}</span>
+                    <span className="block truncate text-base font-semibold">{token.symbol}</span>
+                    <span className="block truncate text-xs text-muted">{token.name} · {token.mint.slice(0, 4)}…{token.mint.slice(-4)}</span>
                   </span>
-                  <span className="text-right text-sm">
-                    <span className="block">{usd(token.priceUsd)}</span>
-                    <Change value={token.change24h} />
+                  <span className="num text-right">
+                    <span className="block text-base font-semibold">{usd(token.priceUsd)}</span>
+                    <span className="block text-sm"><Change value={token.change24h} /></span>
+                    <span className="block text-xs text-muted">Liq {usd(token.liquidityUsd)}</span>
                   </span>
                 </Link>
               </li>
