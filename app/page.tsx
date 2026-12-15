@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { Faq } from "@/components/Faq";
 import { Logo } from "@/components/Logo";
 import { Change, Source, TokenIcon } from "@/components/TokenBits";
@@ -16,17 +17,6 @@ const STEPS = [
   ["Research and share", "Look up any Solana token, check the live data and warnings, then post it as a bullish or bearish idea."],
   ["Trade on your own terms", "Connect your wallet, choose your amount and approve each swap yourself."],
 ];
-
-const ICONS = [
-  "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4.5 4.5",
-  "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z",
-  "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 8c0-3 2.7-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 18c0-2-1.5-3.5-3.5-4",
-  "M4 5h16v11H9l-5 4V5Z",
-  "M7 7h13l-3-3M17 17H4l3 3",
-  "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm4 15h.01",
-];
-
-const BARS = [430, 360, 288, 216, 156];
 
 const FEATURES = [
   ["Token research", "Price, market cap, volume, liquidity, holders and 24h change from CoinGecko. Missing data says “Not available”, never zero."],
@@ -59,142 +49,184 @@ const FAQ = [
   ["Is this financial advice?", "No. Ideas are opinions from community members. Crypto is risky and you can lose money. VEYRA is for adults aged 18 and over."],
 ];
 
+const FACTS = [
+  "No wallet needed to browse, join or discuss",
+  "Every swap is approved in your own wallet",
+  "Live token data from CoinGecko",
+  "Swaps routed through Jupiter",
+];
+
+const FLOW = [
+  ["Your room", "the community shares research"],
+  ["Token card", "live data and risk flags"],
+  ["Trade idea", "bullish or bearish, with reasons"],
+  ["Your wallet", "you review and approve"],
+];
+
+function Band({ id, className = "", children }: { id?: string; className?: string; children: ReactNode }) {
+  return (
+    <section id={id} className={`relative left-1/2 w-screen -translate-x-1/2 scroll-mt-4 px-4 ${className}`}>
+      <div className="mx-auto max-w-3xl">{children}</div>
+    </section>
+  );
+}
+
+const H2 = "text-4xl leading-[1.08] font-light tracking-tight sm:text-5xl";
+
 export default async function Landing() {
   if (!isConfigured) return null;
   if (await getUserId()) redirect("/discover");
   const sample = (await getTokens([SAMPLE_MINT])).get(SAMPLE_MINT);
 
   return (
-    <div className="space-y-20 pb-6">
-      <style>{"body > header { display: none }"}</style>
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[700px]">
-        <div className="glow" />
-        <div className="bars">
-          {BARS.map((h, i) => (
-            <span key={`l${h}`} className="bar" style={{ "--h": h, left: `${i * 5.8}vw` } as React.CSSProperties} />
-          ))}
-          {BARS.map((h, i) => (
-            <span key={`r${h}`} className="bar" style={{ "--h": h, right: `${i * 5.8}vw` } as React.CSSProperties} />
-          ))}
-        </div>
-      </div>
+    <div>
+      <style>{"body > header { display: none } body { overflow-x: clip }"}</style>
 
-      <nav className="-mx-1 flex items-center justify-between gap-3 pt-4" aria-label="Main">
-        <Link href="/" aria-label="VEYRA home"><Logo /></Link>
-        <div className="glass hidden gap-6 rounded-2xl px-6 py-3 text-sm text-muted sm:flex">
-          <a href="#how" className="transition-colors hover:text-accent">How it works</a>
-          <a href="#features" className="transition-colors hover:text-accent">Features</a>
-          <a href="#faq" className="transition-colors hover:text-accent">FAQs</a>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/login" className="rounded-xl border border-accent px-4 py-2.5 text-sm font-medium text-accent">Sign in</Link>
-          <Link href="/login?mode=signup" className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-bg">Get started</Link>
-        </div>
-      </nav>
-
-      <section className="space-y-6 pt-10 text-center">
-        <span className="inline-block rounded-xl border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-medium text-accent">Solana community trading</span>
-        <h1 className="text-5xl leading-[1.04] font-extrabold sm:text-6xl">
-          Discover together.<br />Learn together.<br />Trade independently.
-        </h1>
-        <p className="mx-auto max-w-md text-lg text-muted">
-          Trading rooms for Solana communities. Research tokens as a group with live data, then make your own call.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-semibold text-bg transition-transform hover:-translate-y-px">Create account</Link>
-          <Link href="/discover" className="btn-ghost">Browse public rooms</Link>
-        </div>
-
-        {sample && (
-          <div className="glass mx-auto max-w-sm space-y-2 rounded-3xl p-4 text-left">
-            <p className="text-xs text-muted">Live example from a token page</p>
-            <div className="flex items-center gap-3">
-              <TokenIcon symbol={sample.symbol} src={sample.image} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{sample.symbol} · {sample.name}</p>
-                <p className="num text-sm text-muted">Market cap {usd(sample.marketCapUsd)}</p>
-              </div>
-              <div className="num text-right">
-                <p className="font-medium">{usd(sample.priceUsd)}</p>
-                <p className="text-sm"><Change value={sample.change24h} /></p>
-              </div>
-            </div>
-            <Source />
+      <Band className="bg-[#102241] pt-4 pb-16">
+        <nav className="flex items-center justify-between gap-3" aria-label="Main">
+          <Link href="/" aria-label="VEYRA home"><Logo /></Link>
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="px-3 py-2.5 text-sm font-medium">Sign in</Link>
+            <Link href="/login?mode=signup" className="flex items-center gap-2 border border-accent/60 bg-accent/15 px-4 py-2.5 text-sm font-semibold text-accent">
+              Get started
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+            </Link>
           </div>
-        )}
-      </section>
+        </nav>
+        <div className="space-y-8 pt-20">
+          <h1 className="text-5xl leading-[1.04] font-light tracking-tight sm:text-7xl">
+            Discover together. Learn together. Trade independently.
+          </h1>
+          <p className="max-w-xl text-2xl leading-snug font-light">
+            Trading rooms for Solana communities. Research tokens as a group with live data, then make your own call.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center bg-white px-6 font-semibold text-bg">Create account</Link>
+            <Link href="/discover" className="inline-flex min-h-12 items-center border border-white/30 px-6 font-medium">Browse public rooms</Link>
+          </div>
+        </div>
+      </Band>
 
-      <section id="how" className="scroll-mt-6 space-y-6">
-        <h2 className="text-3xl font-bold">How it works</h2>
-        <ol className="space-y-6">
-          {STEPS.map(([title, text], i) => (
-            <li key={title} className="flex gap-4">
-              <span className="num grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold">{i + 1}</span>
-              <div className="space-y-1">
-                <h3 className="font-semibold">{title}</h3>
+      <Band className="bg-[#07090e] py-20">
+        <div className="space-y-10">
+          <h2 className={H2}>Research together,<br />trade on your own</h2>
+          <ul className="divide-y divide-line border-y border-line">
+            {FACTS.map((f) => <li key={f} className="py-4">{f}</li>)}
+          </ul>
+          <div className="space-y-0 pt-4" aria-label="How a trade idea moves from a room to your wallet">
+            {FLOW.map(([title, sub], i) => (
+              <div key={title}>
+                {i > 0 && <div className="h-8 border-l border-dashed border-muted/60" style={{ marginLeft: `${i * 3.5 - 3.5 + 1.25}rem` }} />}
+                <div
+                  style={{ marginLeft: `${i * 3.5}rem` }}
+                  className={`w-48 border px-3 py-2.5 ${i === FLOW.length - 1 ? "border-accent bg-accent text-bg" : "border-line bg-surface"}`}
+                >
+                  <p className="text-sm font-medium">{title}</p>
+                  <p className={`text-xs ${i === FLOW.length - 1 ? "text-bg/70" : "text-muted"}`}>{sub}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          {sample && (
+            <div className="max-w-sm space-y-2 border border-line bg-surface p-4">
+              <p className="text-xs text-muted">Live example from a token page</p>
+              <div className="flex items-center gap-3">
+                <TokenIcon symbol={sample.symbol} src={sample.image} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{sample.symbol} · {sample.name}</p>
+                  <p className="num text-sm text-muted">Market cap {usd(sample.marketCapUsd)}</p>
+                </div>
+                <div className="num text-right">
+                  <p className="font-medium">{usd(sample.priceUsd)}</p>
+                  <p className="text-sm"><Change value={sample.change24h} /></p>
+                </div>
+              </div>
+              <Source />
+            </div>
+          )}
+        </div>
+      </Band>
+
+      <Band id="how" className="bg-[#161a22] py-20">
+        <div className="space-y-10">
+          <div className="space-y-4">
+            <h2 className={H2}>How VEYRA works</h2>
+            <p className="max-w-xl text-xl font-light text-muted">In plain terms: find a room, research a token together, then decide for yourself.</p>
+          </div>
+          <ol className="divide-y divide-white/10 border-y border-white/10">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="flex gap-6 py-7">
+                <span className="num pt-1.5 font-mono text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <div className="space-y-2">
+                  <h3 className="text-2xl font-normal">{title}</h3>
+                  <p className="max-w-md text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Band>
+
+      <Band id="features" className="bg-[#07090e] py-20">
+        <div className="space-y-10">
+          <h2 className={H2}>What you get</h2>
+          <div className="divide-y divide-line border-y border-line">
+            {FEATURES.map(([title, text]) => (
+              <div key={title} className="space-y-2 py-6">
+                <h3 className="text-xl font-medium">{title}</h3>
                 <p className="max-w-lg text-muted">{text}</p>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+            ))}
+          </div>
+        </div>
+      </Band>
 
-      <section id="features" className="scroll-mt-6 space-y-6">
-        <h2 className="text-3xl font-bold">What you get</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {FEATURES.map(([title, text], i) => (
-            <div key={title} className="flex gap-4 rounded-3xl border border-line bg-surface p-4 transition-colors hover:border-accent/50">
-              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-raised text-ink">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[i]} /></svg>
-              </span>
-              <div className="space-y-1">
-                <h3 className="font-semibold">{title}</h3>
-                <p className="text-sm leading-6 text-muted">{text}</p>
+      <Band className="bg-[#161a22] py-20">
+        <div className="space-y-10">
+          <h2 className={H2}>Who it’s for</h2>
+          <div className="divide-y divide-white/10 border-y border-white/10">
+            {AUDIENCE.map(([title, text]) => (
+              <div key={title} className="space-y-2 py-6">
+                <h3 className="text-xl font-medium">{title}</h3>
+                <p className="max-w-lg text-muted">{text}</p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </section>
+      </Band>
 
-      <section className="space-y-6">
-        <h2 className="text-3xl font-bold">Who it’s for</h2>
-        <div className="space-y-3">
-          {AUDIENCE.map(([title, text]) => (
-            <div key={title} className="card space-y-1">
-              <h3 className="font-semibold">{title}</h3>
-              <p className="text-muted">{text}</p>
-            </div>
-          ))}
+      <Band className="bg-[#07090e] py-20">
+        <div className="space-y-10">
+          <h2 className={H2}>Where VEYRA is today</h2>
+          <div className="space-y-6">
+            {ROADMAP.map(([label, tone, items]) => (
+              <div key={label} className={`space-y-2 border-l-[3px] pl-4 ${tone === "up" ? "border-l-up" : tone === "accent" ? "border-l-accent" : "border-l-line"}`}>
+                <h3 className="font-semibold">{label}</h3>
+                <ul className="space-y-1 text-muted">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
+      </Band>
 
-      <section className="space-y-6">
-        <h2 className="text-3xl font-bold">Where VEYRA is today</h2>
-        <div className="space-y-5">
-          {ROADMAP.map(([label, tone, items]) => (
-            <div key={label} className={`space-y-2 border-l-[3px] pl-4 ${tone === "up" ? "border-l-up" : tone === "accent" ? "border-l-accent" : "border-l-line"}`}>
-              <h3 className="font-semibold">{label}</h3>
-              <ul className="space-y-1 text-muted">{items.map((item) => <li key={item}>{item}</li>)}</ul>
-            </div>
-          ))}
+      <Band id="faq" className="bg-[#161a22] py-20">
+        <div className="space-y-8">
+          <h2 className={H2}>Questions</h2>
+          <Faq items={FAQ} />
         </div>
-      </section>
+      </Band>
 
-      <section id="faq" className="scroll-mt-6 space-y-5">
-        <h2 className="text-3xl font-bold">Questions</h2>
-        <Faq items={FAQ} />
-      </section>
-
-      <section className="glass space-y-4 rounded-3xl px-5 py-8 text-center">
-        <h2 className="text-3xl font-bold">Start with a room</h2>
-        <p className="mx-auto max-w-md text-muted">Create an account, join a room and share your first idea in a few minutes.</p>
-        <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center rounded-xl bg-white px-6 font-semibold text-bg">Create account</Link>
-      </section>
-
-      <p className="text-xs text-muted">
-        For adults aged 18+. Not financial advice. Crypto is risky and you can lose money. Market data by{" "}
-        <a className="underline" href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>, swaps by Jupiter.
-      </p>
+      <Band className="bg-[#102241] py-20">
+        <div className="space-y-6">
+          <h2 className={H2}>Start with a room</h2>
+          <p className="max-w-md text-xl font-light">Create an account, join a room and share your first idea in a few minutes.</p>
+          <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center bg-white px-6 font-semibold text-bg">Create account</Link>
+          <p className="pt-10 text-xs text-white/60">
+            For adults aged 18+. Not financial advice. Crypto is risky and you can lose money. Market data by{" "}
+            <a className="underline" href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>, swaps by Jupiter.
+          </p>
+        </div>
+      </Band>
     </div>
   );
 }
