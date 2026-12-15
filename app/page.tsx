@@ -82,28 +82,52 @@ export default async function Landing() {
     <div>
       <style>{"body > header { display: none } body { overflow-x: clip }"}</style>
 
-      <Band className="bg-[#102241] pt-4 pb-16">
+      <Band className="hero-bg overflow-hidden pt-4">
         <nav className="flex items-center justify-between gap-3" aria-label="Main">
           <Link href="/" aria-label="VEYRA home"><Logo /></Link>
           <div className="flex items-center gap-2">
             <Link href="/login" className="px-3 py-2.5 text-sm font-medium">Sign in</Link>
-            <Link href="/login?mode=signup" className="flex items-center gap-2 border border-accent/60 bg-accent/15 px-4 py-2.5 text-sm font-semibold text-accent">
-              Get started
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-            </Link>
+            <Link href="/login?mode=signup" className="rounded-full border border-white/40 px-4 py-2.5 text-sm font-semibold">Get started</Link>
           </div>
         </nav>
-        <div className="space-y-8 pt-20">
-          <h1 className="text-5xl leading-[1.04] font-light tracking-tight sm:text-7xl">
+        <div className="flex flex-col items-center pt-14 text-center">
+          <h1 className="fade-text text-[2.9rem] leading-[1.02] font-medium tracking-tight sm:text-7xl">
             Discover together. Learn together. Trade independently.
           </h1>
-          <p className="max-w-xl text-2xl leading-snug font-light">
-            Trading rooms for Solana communities. Research tokens as a group with live data, then make your own call.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center bg-white px-6 font-semibold text-bg">Create account</Link>
-            <Link href="/discover" className="inline-flex min-h-12 items-center border border-white/30 px-6 font-medium">Browse public rooms</Link>
+          <div aria-hidden className="mt-8 h-8 w-16 rounded-b-full bg-accent shadow-[0_0_40px_10px_rgb(138_180_255/0.55)]" />
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center rounded-full bg-[#dbe9ff] px-7 text-sm font-bold tracking-wide text-[#0c1630]">Create account</Link>
+            <Link href="/discover" className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-7 text-sm font-medium">Browse public rooms</Link>
           </div>
+        </div>
+        <svg aria-hidden viewBox="0 0 800 260" preserveAspectRatio="none" className="mt-6 -mb-px block h-56 w-full">
+          <defs>
+            <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#eaf4ff" stopOpacity="0.95" />
+              <stop offset="1" stopColor="#3f7fae" stopOpacity="0.35" />
+            </linearGradient>
+          </defs>
+          {[[-100, 60, 0.55], [60, 190, 0.85], [190, 300, 0.45], [300, 400, 0.9], [400, 500, 0.45], [500, 610, 0.85], [610, 740, 0.55], [740, 900, 0.85]].map(([x1, x2, o]) => (
+            <polygon key={x1} points={`400,0 ${x1},260 ${x2},260`} fill="url(#ray)" opacity={o} />
+          ))}
+        </svg>
+      </Band>
+
+      <Band className="bg-[#0c1630] pb-12">
+        <div className="-mt-10 grid grid-cols-1 divide-y divide-white/20 rounded-2xl border border-white/40 bg-[#0c1630]/70 backdrop-blur sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {[
+            ["VEYRA fee", "0%", "VEYRA charges nothing. Network and swap fees are shown in your quote."],
+            ["Network", "Solana", "Swaps are routed through Jupiter."],
+            ["Swap approval", "You", "Every swap is reviewed and signed in your own wallet."],
+          ].map(([label, value, note]) => (
+            <div key={label} className="flex items-center justify-between gap-4 p-5">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold">{label}</p>
+                <p className="text-xs leading-5 text-white/60">{note}</p>
+              </div>
+              <p className="num text-2xl font-light">{value}</p>
+            </div>
+          ))}
         </div>
       </Band>
 
