@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NavLinks } from "@/components/NavLinks";
 import { Logo } from "@/components/Logo";
 import { isConfigured } from "@/lib/env";
+import { getUserId } from "@/lib/supabase/server";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,13 +23,14 @@ const NAV = [
   { href: "/profile", label: "Profile" },
 ];
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const signedIn = isConfigured && Boolean(await getUserId());
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-dvh pb-24 sm:pb-8">
+      <body className={`min-h-dvh ${signedIn ? "pb-24" : "pb-8"} sm:pb-8`}>
         <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
           <Link href="/" aria-label="VEYRA home"><Logo /></Link>
-          <nav className="hidden gap-7 sm:flex"><NavLinks items={NAV} variant="top" /></nav>
+          {signedIn && <nav className="hidden gap-7 sm:flex"><NavLinks items={NAV} variant="top" /></nav>}
         </header>
         <main className="mx-auto max-w-3xl space-y-6 px-4">
           {isConfigured ? children : (
@@ -38,9 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           )}
         </main>
-        <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+        {signedIn && <nav className="fixed inset-x-0 bottom-0 grid grid-cols-4 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
           <NavLinks items={NAV} variant="bottom" />
-        </nav>
+        </nav>}
       </body>
     </html>
   );
