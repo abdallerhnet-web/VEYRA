@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ConnectionProvider, useWallet, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider, WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { clusterApiUrl, VersionedTransaction } from "@solana/web3.js";
@@ -51,6 +51,7 @@ function Swap({ token }: { token: Coin }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const signing = useRef(false);
 
   const payOptions = [SOL, USDC].filter((c) => c.mint !== token.mint);
   const input = side === "buy" ? pay : token;
@@ -67,6 +68,7 @@ function Swap({ token }: { token: Coin }) {
   useEffect(() => {
     if (!quote) return;
     const timer = setTimeout(() => {
+      if (signing.current) return;
       setQuote(null);
       setError("Quote expired. Get a new one.");
     }, QUOTE_LIFETIME_MS);
@@ -97,15 +99,18 @@ function Swap({ token }: { token: Coin }) {
     if (!quote?.transaction || !signTransaction || quote.taker !== wallet) return;
     setError("");
     setBusy("Approve in your wallet…");
+    signing.current = true;
     let signed: string;
     try {
       const bytes = Uint8Array.from(atob(quote.transaction), (c) => c.charCodeAt(0));
       const transaction = await signTransaction(VersionedTransaction.deserialize(bytes));
       signed = btoa(String.fromCharCode(...transaction.serialize()));
     } catch {
+      signing.current = false;
       setBusy("");
       return setError("Not signed. Nothing was sent.");
     }
+    signing.current = false;
 
     setBusy("Sending…");
     const requestId = quote.requestId;
@@ -119,7 +124,14 @@ function Swap({ token }: { token: Coin }) {
       const body = await response.json();
       if (body.status === "Success") setOutcome({ kind: "success", text: "Swap confirmed.", signature: body.signature });
       else if (body.status === "Failed")
-        setOutcome({ kind: "failed", text: `Swap failed (code ${body.code}).`, signature: body.signature });
+        setOutcome({
+          kind: "failed",
+          text:
+            body.code === -1005
+              ? "The swap expired because approval took too long. Nothing was swapped. Review again and approve within about 30 seconds."
+              : `Swap failed (code ${body.code}). Nothing was swapped unless your wallet shows otherwise.`,
+          signature: body.signature,
+        });
       else setOutcome({ kind: "unknown", text: body.error ?? "Result unknown." });
     } catch {
       setOutcome({ kind: "unknown", text: "Connection lost after signing." });
