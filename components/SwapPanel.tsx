@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ConnectionProvider, useWallet, WalletProvider } from "@solana/wallet-adapter-react";
+import { ConnectionProvider, useConnection, useWallet, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider, WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { clusterApiUrl, VersionedTransaction } from "@solana/web3.js";
 import "@solana/wallet-adapter-react-ui/styles.css";
@@ -42,6 +42,7 @@ export function SwapPanel({ token }: { token: Coin }) {
 }
 
 function Swap({ token }: { token: Coin }) {
+  const { connection } = useConnection();
   const { publicKey, signTransaction } = useWallet();
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [pay, setPay] = useState<Coin>(token.mint === SOL.mint ? USDC : SOL);
@@ -122,17 +123,31 @@ function Swap({ token }: { token: Coin }) {
         body: JSON.stringify({ signedTransaction: signed, requestId }),
       });
       const body = await response.json();
-      if (body.status === "Success") setOutcome({ kind: "success", text: "Swap confirmed.", signature: body.signature });
-      else if (body.status === "Failed")
+      // Jupiter's status can disagree with the chain, so check the signature on Solana itself.
+      let chain: "landed" | "failed" | "unknown" = "unknown";
+      if (typeof body.signature === "string") {
+        for (let i = 0; i < 4 && chain === "unknown"; i++) {
+          try {
+            const { value } = await connection.getSignatureStatuses([body.signature], { searchTransactionHistory: true });
+            const status = value[0];
+            if (status?.err) chain = "failed";
+            else if (status?.confirmationStatus === "confirmed" || status?.confirmationStatus === "finalized") chain = "landed";
+          } catch {
+            /* try again */
+          }
+          if (chain === "unknown") await new Promise((r) => setTimeout(r, 2000));
+        }
+      }
+      if (chain === "landed" || (chain === "unknown" && body.status === "Success"))
+        setOutcome({ kind: "success", text: "Swap confirmed on Solana.", signature: body.signature });
+      else if (chain === "failed")
+        setOutcome({ kind: "failed", text: "The swap failed on Solana. Nothing was swapped.", signature: body.signature });
+      else
         setOutcome({
-          kind: "failed",
-          text:
-            body.code === -1005
-              ? "The swap expired because approval took too long. Nothing was swapped. Review again and approve within about 30 seconds."
-              : `Swap failed (code ${body.code}). Nothing was swapped unless your wallet shows otherwise.`,
+          kind: "unknown",
+          text: `Jupiter reported ${body.status ?? "an error"}${body.code !== undefined ? ` (code ${body.code})` : ""}, but we could not confirm it on Solana.`,
           signature: body.signature,
         });
-      else setOutcome({ kind: "unknown", text: body.error ?? "Result unknown." });
     } catch {
       setOutcome({ kind: "unknown", text: "Connection lost after signing." });
     } finally {
@@ -213,7 +228,7 @@ function Swap({ token }: { token: Coin }) {
       {error && <p role="alert" className="text-sm text-down">{error}</p>}
       {outcome && (
         <div role="status" className={`text-sm ${outcome.kind === "success" ? "text-accent" : "text-down"}`}>
-          <p>{outcome.text}{outcome.kind === "unknown" && " Check your wallet activity before trying again."}</p>
+          <p>{outcome.text}{outcome.kind === "unknown" && " Check your wallet balance and Solscan before trying again, so you do not swap twice."}</p>
           {outcome.signature && (
             <a className="underline" href={`https://solscan.io/tx/${outcome.signature}`} target="_blank" rel="noreferrer">View on Solscan</a>
           )}
