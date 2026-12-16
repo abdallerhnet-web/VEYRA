@@ -240,13 +240,18 @@ VEYRA becomes a social trading ecosystem where people discover tokens, investiga
 VEYRA — Discover together. Decide together. Trade with evidence.
 ---
 
-## Known prerequisites in the current code
+## Progress against this roadmap
 
-Found while reading the codebase. None are changed yet.
+Updated 16 December 2026. Only items marked built exist in the code.
 
-- Authors and room owners can delete trade ideas. This must be removed before any performance is scored, or losses could be hidden (rule 7, accountability).
-- Ideas store the mint, outlook and reasoning, but not the token price at posting time. It must be recorded server side.
-- Nothing links an idea to a real trade, so "verified" performance needs a design.
-- Wallet connection exists, but wallets are not linked to profiles. Signature-based verification (Q1) needs a new table.
-- The landing page currently lists copy trading and automated trading under "Not planned". This roadmap now includes simulated copy-trading (Q2) and opt-in developer auto-sell (Q3), so that line must be updated before those phases ship.
+- **Built (Q4 foundation):** verified calls. Each call records the CoinGecko price and liquidity at publication (signed by the server, checked by the database), cannot be edited or deleted, and feeds a public call record at `/u/<username>` with documented assumptions at `/methodology`. This removes two earlier blockers for the reputation engine: calls could be deleted, and no price was stored at posting.
+- **Built (Q1, partly):** a same-ticker identity check on token pages. Dedicated token pages exist; charts do not.
+- **Not built:** AI Security Guard, wallet verification, practice trading, voting, buy pool, developer sell alerts, auto-sell, reputation scores and tiers, AI assistant.
+
+## Known prerequisites still open
+
+- Calls are not linked to wallet trades, so "verified" means a recorded price at publication, not a verified trade.
+- Calls have no target, stop-loss or fixed horizon, and there is no historical price series. Fixed-horizon settlement needs price history first.
+- Wallets are not linked to profiles. Signature-based verification (Q1) needs a new table.
+- No moderation: published calls cannot be removed, so a hide-but-keep-the-record mechanism is needed.
 - The free CoinGecko Analyst access from the hackathon ends on 31 December 2026. Plan data costs before Q1.
