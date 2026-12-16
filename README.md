@@ -26,10 +26,26 @@ Token research usually happens alone or in scattered group chats. Ideas lose the
 | Sign-up with username, 18+ and terms checkbox | Built. Needs migration `0003_signup_username.sql` |
 | Token search and research cards (CoinGecko) | Live |
 | Trade ideas and comments | Live |
+| Verified calls: price recorded at publication, no edits or deletes, public call record at `/u/<username>` | Built. Needs migration `0004_verified_calls.sql` and `PRICE_ATTESTATION_SECRET` |
+| Same-ticker identity check on token pages | Built |
+| Methodology page (`/methodology`) | Built |
 | Wallet connect and swaps (Jupiter) | Live. One real mainnet swap through Phantom has been completed. Swap status is verified on-chain after execution, and that check is newer and less tested |
 | Profile pictures, notifications, moderation | Not built |
 
-Everything in [ROADMAP.md](ROADMAP.md) is planned and **not built**: token charts, AI Security Guard, wallet verification, practice trading, community voting, reputation and an AI assistant.
+Not built yet: paper trading, token charts and historical prices, trending tokens, fixed-horizon settlement of calls (targets and stop-losses), reputation scores and tiers, following traders, leaderboards, wallet holdings, AI analysis. The wording "AI" is not used anywhere in the app because no AI analysis exists. Everything in [ROADMAP.md](ROADMAP.md) is planned.
+
+## Verified calls
+
+The central idea: trading performance should be verified, not merely claimed.
+
+- Publishing a call records the token's mint, outlook and reasoning, plus the CoinGecko onchain price and liquidity at that moment.
+- The price is fetched by the server and signed with a secret key. The database accepts a call only if the signature is valid and the price is under 5 minutes old. Browsers cannot write calls directly.
+- Calls cannot be edited or deleted by anyone. The same call cannot be published twice within 24 hours.
+- Each trader's public page (`/u/<username>`) shows their public calls with entry price, latest price, gross return and return after assumed costs (0.30% fee per side and constant-product slippage on a $1,000 position), with the sample size.
+- Returns are mark-to-market, not settled outcomes. There are no targets, stop-losses or fixed horizons yet, and no historical price series.
+- What this does not prove: the operator holds the signing key, CoinGecko's price is taken as given, and calls are not linked to wallet trades.
+
+Full details: [/methodology](https://veyra-jet-rho.vercel.app/methodology) (source in `app/methodology/page.tsx`).
 
 ## Screenshots
 
@@ -66,8 +82,8 @@ tests/          unit tests for validation and market parsing
 
 ## Tests
 
-- 8 unit tests (`npm test`).
-- 41 database permission checks against a local PostgreSQL with a Supabase stand-in (`bash supabase/tests/run.sh`). They cover who can read and write rooms, members, invites, ideas, comments and storage.
+- 16 unit tests (`npm test`): validation, market-data parsing, call-return maths and the price signature.
+- 54 database checks against a local PostgreSQL with a Supabase stand-in (`bash supabase/tests/run.sh`). They cover who can read and write rooms, members, invites, calls, comments and storage, including forged or stale prices, duplicate calls and attempts to edit or delete a call.
 - Swap flow tested manually with a real wallet on mainnet.
 
 ## Safety rules
@@ -80,7 +96,9 @@ tests/          unit tests for validation and market parsing
 ## Setup
 
 1. Create a project at supabase.com.
-2. SQL Editor: run `supabase/migrations/0001_stage1.sql`, then `0002_ideas.sql`, then `0003_signup_username.sql`, once each.
+2. SQL Editor: run `supabase/migrations/0001_stage1.sql`, then `0002_ideas.sql`, then `0003_signup_username.sql`, then `0004_verified_calls.sql`, once each.
+   After 0004, store a long random string (30+ characters) as the signing key, using the same value as the `PRICE_ATTESTATION_SECRET` environment variable:
+   `insert into public.attestation_keys (id, secret) values (1, 'YOUR-LONG-RANDOM-STRING') on conflict (id) do update set secret = excluded.secret;`
 3. Authentication > URL Configuration: set **Site URL** to your app URL and add `<app URL>/auth/confirm**` under **Redirect URLs** (do this for localhost and production).
 4. Copy the project URL and publishable key from Project Settings > API Keys.
 
@@ -93,6 +111,7 @@ tests/          unit tests for validation and market parsing
 | `NEXT_PUBLIC_SITE_URL` | Now | App URL, no trailing slash |
 | `COINGECKO_API_KEY` | Market data | Server only. Analyst/paid or Demo key |
 | `JUPITER_API_KEY` | Swaps | Server only |
+| `PRICE_ATTESTATION_SECRET` | Publishing calls | Server only. Must equal the secret stored in `attestation_keys` |
 | `NEXT_PUBLIC_SOLANA_RPC_URL` | Optional | Public; restrict by domain |
 
 ## Run locally

@@ -10,7 +10,7 @@ let preferred = 0;
 export type Result<T> = { data: T; error?: never } | { data?: never; error: string };
 
 /** Server only. Works with either a paid or a Demo key. */
-async function get(path: string): Promise<Result<{ body: any; fetchedAt: string }>> {
+async function get(path: string, fresh = false): Promise<Result<{ body: any; fetchedAt: string }>> {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) return { error: "Market data is not configured yet (COINGECKO_API_KEY is missing)." };
 
@@ -19,7 +19,7 @@ async function get(path: string): Promise<Result<{ body: any; fetchedAt: string 
     try {
       const response = await fetch(plan.base + path, {
         headers: { [plan.header]: key, accept: "application/json" },
-        next: { revalidate: 30 },
+        ...(fresh ? { cache: "no-store" as const } : { next: { revalidate: 30 } }),
         signal: AbortSignal.timeout(8000),
       });
       // A key sent to the wrong plan's host is rejected with 400 or 401.
@@ -45,10 +45,11 @@ export async function searchTokens(query: string): Promise<Result<{ tokens: Toke
   return { data: { tokens: parseSearch(result.data.body), fetchedAt: result.data.fetchedAt } };
 }
 
-export async function getToken(mint: string): Promise<Result<TokenDetail>> {
+/** `fresh` skips the 30 second cache. Used when a price is recorded as evidence. */
+export async function getToken(mint: string, opts: { fresh?: boolean } = {}): Promise<Result<TokenDetail>> {
   const [token, info] = await Promise.all([
-    get(`/onchain/networks/solana/tokens/${mint}?include=top_pools`),
-    get(`/onchain/networks/solana/tokens/${mint}/info`),
+    get(`/onchain/networks/solana/tokens/${mint}?include=top_pools`, opts.fresh),
+    get(`/onchain/networks/solana/tokens/${mint}/info`, opts.fresh),
   ]);
   if (token.error !== undefined) return { error: token.error };
   return { data: parseDetail(token.data.body, info.data?.body, token.data.fetchedAt) };

@@ -4,11 +4,12 @@ import { shareIdea } from "@/app/actions";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { SwapPanel } from "@/components/SwapPanel";
 import { Change, Source, TokenIcon } from "@/components/TokenBits";
-import { getToken } from "@/lib/coingecko";
+import { getToken, searchTokens } from "@/lib/coingecko";
 import { isConfigured } from "@/lib/env";
 import { isAddress } from "@/lib/solana";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { riskFlags, usd } from "@/lib/token";
+import { shortMint } from "@/components/IdeaList";
 
 export default async function TokenPage({ params }: { params: Promise<{ mint: string }> }) {
   if (!isConfigured) return null;
@@ -26,6 +27,10 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
   const token = result.data;
   const myRooms = ((rooms?.data ?? []) as unknown as { room: { id: string; name: string } }[]).map((r) => r.room);
   const flags = riskFlags(token);
+  const lookalikes = await searchTokens(token.symbol);
+  const sameTicker = lookalikes.error === undefined
+    ? lookalikes.data.tokens.filter((t) => t.symbol.toLowerCase() === token.symbol.toLowerCase() && t.mint !== token.mint)
+    : null;
   const stats: [string, string][] = [
     ["Market cap", usd(token.marketCapUsd)],
     ["Fully diluted value", usd(token.fdvUsd)],
@@ -65,6 +70,28 @@ export default async function TokenPage({ params }: { params: Promise<{ mint: st
         ) : (
           <p className="text-sm text-muted">No warnings from the checks we run. That does not mean the token is safe.</p>
         )}
+      </section>
+      <section className="card space-y-2">
+        <h2 className="font-semibold">Identity check</h2>
+        <p className="text-sm break-all">This page is for mint <span className="num">{token.mint}</span>.</p>
+        {sameTicker === null ? (
+          <p className="text-sm text-muted">Could not check for tokens with the same ticker.</p>
+        ) : sameTicker.length === 0 ? (
+          <p className="text-sm text-muted">No other Solana token with the ticker “{token.symbol}” appeared in CoinGecko search. This check is not exhaustive.</p>
+        ) : (
+          <>
+            <p className="text-sm text-down">{sameTicker.length} other Solana {sameTicker.length === 1 ? "token uses" : "tokens use"} the ticker “{token.symbol}”. Confirm the mint address before you trade.</p>
+            <ul className="space-y-1 text-sm">
+              {sameTicker.slice(0, 5).map((t) => (
+                <li key={t.mint} className="num flex justify-between gap-3">
+                  <Link href={`/tokens/${t.mint}`} className="underline">{t.name} · {shortMint(t.mint)}</Link>
+                  <span className="text-muted">Liq {usd(t.liquidityUsd)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="text-xs text-muted">VEYRA check using CoinGecko search results, not a CoinGecko rating.</p>
       </section>
       {token.decimals !== null && <SwapPanel token={{ mint: token.mint, symbol: token.symbol, decimals: token.decimals }} />}
       <section className="space-y-3">

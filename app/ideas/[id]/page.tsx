@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addComment, removeIdea } from "@/app/actions";
+import { addComment } from "@/app/actions";
 import { ActionForm, Submit } from "@/components/ActionForm";
 import { IDEA_COLUMNS, IdeaList, when, type Idea } from "@/components/IdeaList";
 import { Empty } from "@/components/RoomList";
@@ -35,7 +35,6 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
   ]);
   if (comments.error) throw new Error("Could not load comments");
   const list = comments.data as unknown as { id: string; body: string; created_at: string; author: { username: string } | null }[];
-  const canRemove = userId !== null && (userId === idea.author_id || userId === idea.room.owner_id);
 
   return (
     <>
@@ -63,13 +62,6 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
           <p className="text-sm text-muted">Join the room to comment.</p>
         )}
       </section>
-      {canRemove && (
-        <ActionForm action={removeIdea} className="space-y-2">
-          <input type="hidden" name="ideaId" value={id} />
-          <input type="hidden" name="slug" value={idea.room.slug} />
-          <Submit variant="ghost">Delete idea</Submit>
-        </ActionForm>
-      )}
     </>
   );
 }

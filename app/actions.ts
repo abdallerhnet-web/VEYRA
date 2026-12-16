@@ -1,5 +1,6 @@
 "use server";
 
+import { signPrice } from "@/lib/attest";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -146,17 +147,38 @@ export async function shareIdea(_: FormState, form: FormData): Promise<FormState
   const reasoning = text(form, "reasoning");
   if (!isAddress(mint) || !["bullish", "bearish"].includes(outlook)) return { error: "Invalid idea." };
   if (reasoning.length < 10 || reasoning.length > 1000) return { error: "Explain your reasoning in 10 to 1000 characters." };
-  const token = await getToken(mint);
+  const secret = process.env.PRICE_ATTESTATION_SECRET;
+  if (!secret) return { error: "Publishing calls is not configured yet (price attestation key missing)." };
+  const token = await getToken(mint, { fresh: true });
   if (token.error !== undefined) return { error: token.error };
+  const price = token.data.priceUsd;
+  if (price === null || !(price > 0)) return { error: "CoinGecko has no price for this token right now, so a call cannot be recorded." };
+  const record = {
+    mint,
+    price: String(price),
+    at: token.data.fetchedAt,
+    liquidity: token.data.liquidityUsd === null ? "" : String(token.data.liquidityUsd),
+  };
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("trade_ideas")
-    .insert({ room_id: roomId, author_id: userId, mint, outlook, reasoning })
-    .select("id")
-    .single();
-  if (error) return { error: "Could not share. Are you still a member of that room?" };
+  const { data, error } = await supabase.rpc("publish_idea", {
+    p_room: roomId,
+    p_mint: mint,
+    p_outlook: outlook,
+    p_reasoning: reasoning,
+    p_price: record.price,
+    p_price_at: record.at,
+    p_liquidity: record.liquidity,
+    p_sig: signPrice(secret, record),
+  });
+  if (error) {
+    const m = error.message;
+    if (m.includes("duplicate call")) return { error: "You already published this call in this room in the last 24 hours." };
+    if (m.includes("not a member")) return { error: "You are not a member of that room." };
+    if (m.includes("stale")) return { error: "The price record expired. Try again." };
+    return { error: "Could not publish this call." };
+  }
   revalidatePath("/", "layout");
-  redirect(`/ideas/${data.id}`);
+  redirect(`/ideas/${data}`);
 }
 
 export async function addComment(_: FormState, form: FormData): Promise<FormState> {
@@ -170,12 +192,4 @@ export async function addComment(_: FormState, form: FormData): Promise<FormStat
   if (error) return { error: "Could not post the comment." };
   revalidatePath("/ideas/[id]", "page");
   return {};
-}
-
-export async function removeIdea(_: FormState, form: FormData): Promise<FormState> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("trade_ideas").delete().eq("id", text(form, "ideaId")).select("id");
-  if (error || !data.length) return { error: "Could not delete the idea." };
-  revalidatePath("/", "layout");
-  redirect(`/r/${text(form, "slug")}`);
 }
