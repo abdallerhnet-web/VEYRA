@@ -71,7 +71,33 @@ function Band({ id, className = "", children }: { id?: string; className?: strin
   );
 }
 
-const H2 = "text-4xl leading-[1.08] font-light tracking-tight sm:text-5xl";
+const H2 = "fade-soft text-4xl leading-[1.08] font-medium tracking-tight sm:text-5xl";
+const GLASS = "glass rounded-3xl p-5 transition-colors hover:border-accent/40";
+
+const ICONS = [
+  "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 4.5 4.5",
+  "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z",
+  "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 8c0-3 2.7-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 18c0-2-1.5-3.5-3.5-4",
+  "M4 5h16v11H9l-5 4V5Z",
+  "M7 7h13l-3-3M17 17H4l3 3",
+  "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm4 15h.01",
+];
+
+function Rays({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 800 260" preserveAspectRatio="none" className={className}>
+      <defs>
+        <linearGradient id="ray2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#eaf4ff" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#3f7fae" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      {[[-100, 60, 0.55], [60, 190, 0.85], [190, 300, 0.45], [300, 400, 0.9], [400, 500, 0.45], [500, 610, 0.85], [610, 740, 0.55], [740, 900, 0.85]].map(([x1, x2, o]) => (
+        <polygon key={x1} points={`400,0 ${x1},260 ${x2},260`} fill="url(#ray2)" opacity={o} />
+      ))}
+    </svg>
+  );
+}
 
 export default async function Landing() {
   if (!isConfigured) return null;
@@ -131,28 +157,36 @@ export default async function Landing() {
         </div>
       </Band>
 
-      <Band className="bg-[#07090e] py-20">
-        <div className="space-y-10">
+      <Band className="relative overflow-hidden bg-gradient-to-b from-[#0c1630] via-[#080c18] to-[#05070d] pb-20">
+        <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-96 w-[38rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
+
+        <section className="relative space-y-8 py-14">
           <h2 className={H2}>Research together,<br />trade on your own</h2>
-          <ul className="divide-y divide-line border-y border-line">
-            {FACTS.map((f) => <li key={f} className="py-4">{f}</li>)}
-          </ul>
-          <div className="space-y-0 pt-4" aria-label="How a trade idea moves from a room to your wallet">
-            {FLOW.map(([title, sub], i) => (
-              <div key={title}>
-                {i > 0 && <div className="h-8 border-l border-dashed border-muted/60" style={{ marginLeft: `${i * 3.5 - 3.5 + 1.25}rem` }} />}
-                <div
-                  style={{ marginLeft: `${i * 3.5}rem` }}
-                  className={`w-48 border px-3 py-2.5 ${i === FLOW.length - 1 ? "border-accent bg-accent text-bg" : "border-line bg-surface"}`}
-                >
-                  <p className="text-sm font-medium">{title}</p>
-                  <p className={`text-xs ${i === FLOW.length - 1 ? "text-bg/70" : "text-muted"}`}>{sub}</p>
-                </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {FACTS.map((f) => (
+              <div key={f} className={`${GLASS} flex items-center gap-3 p-4!`}>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+                </span>
+                <span className="text-sm leading-5">{f}</span>
               </div>
             ))}
           </div>
+          <ol className="relative space-y-3 pl-8" aria-label="How a trade idea moves from a room to your wallet">
+            <span aria-hidden className="absolute top-4 bottom-4 left-[13px] w-px bg-gradient-to-b from-accent/80 via-accent/30 to-accent/80" />
+            {FLOW.map(([title, sub], i) => {
+              const last = i === FLOW.length - 1;
+              return (
+                <li key={title} className={`relative rounded-2xl border px-4 py-3 ${last ? "border-accent/50 bg-accent/15" : "glass"}`}>
+                  <span aria-hidden className="absolute top-1/2 -left-6 size-2.5 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_12px_3px_rgb(138_180_255/0.55)]" />
+                  <p className="font-medium">{title}</p>
+                  <p className="text-sm text-muted">{sub}</p>
+                </li>
+              );
+            })}
+          </ol>
           {sample && (
-            <div className="max-w-sm space-y-2 border border-line bg-surface p-4">
+            <div className="glass max-w-sm space-y-2 rounded-3xl p-4 shadow-[0_0_60px_-20px_rgb(138_180_255/0.5)]">
               <p className="text-xs text-muted">Live example from a token page</p>
               <div className="flex items-center gap-3">
                 <TokenIcon symbol={sample.symbol} src={sample.image} />
@@ -168,88 +202,95 @@ export default async function Landing() {
               <Source />
             </div>
           )}
-        </div>
-      </Band>
+        </section>
 
-      <Band id="how" className="bg-[#161a22] py-20">
-        <div className="space-y-10">
-          <div className="space-y-4">
+        <section id="how" className="relative scroll-mt-6 space-y-8 py-14">
+          <div className="space-y-3">
             <h2 className={H2}>How VEYRA works</h2>
-            <p className="max-w-xl text-xl font-light text-muted">In plain terms: find a room, research a token together, then decide for yourself.</p>
+            <p className="max-w-md text-lg font-light text-muted">Find a room, research a token together, then decide for yourself.</p>
           </div>
-          <ol className="divide-y divide-white/10 border-y border-white/10">
+          <ol className="space-y-3">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="flex gap-6 py-7">
-                <span className="num pt-1.5 font-mono text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
-                <div className="space-y-2">
-                  <h3 className="text-2xl font-normal">{title}</h3>
-                  <p className="max-w-md text-muted">{text}</p>
-                </div>
+              <li key={title} className={`${GLASS} relative overflow-hidden`}>
+                <span aria-hidden className="num absolute -top-2 right-4 text-7xl font-extralight text-white/[0.07]">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="relative text-xl font-medium">{title}</h3>
+                <p className="relative mt-1 max-w-md text-sm leading-6 text-muted">{text}</p>
               </li>
             ))}
           </ol>
-        </div>
-      </Band>
+        </section>
 
-      <Band id="features" className="bg-[#07090e] py-20">
-        <div className="space-y-10">
+        <section id="features" className="relative scroll-mt-6 space-y-8 py-14">
           <h2 className={H2}>What you get</h2>
-          <div className="divide-y divide-line border-y border-line">
-            {FEATURES.map(([title, text]) => (
-              <div key={title} className="space-y-2 py-6">
-                <h3 className="text-xl font-medium">{title}</h3>
-                <p className="max-w-lg text-muted">{text}</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {FEATURES.map(([title, text], i) => (
+              <div key={title} className={`${GLASS} space-y-3`}>
+                <span className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-accent/30 to-accent/5 text-accent">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[i]} /></svg>
+                </span>
+                <h3 className="text-lg font-medium">{title}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
-        </div>
-      </Band>
+        </section>
 
-      <Band className="bg-[#161a22] py-20">
-        <div className="space-y-10">
+        <section className="relative space-y-8 py-14">
           <h2 className={H2}>Who it’s for</h2>
-          <div className="divide-y divide-white/10 border-y border-white/10">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {AUDIENCE.map(([title, text]) => (
-              <div key={title} className="space-y-2 py-6">
-                <h3 className="text-xl font-medium">{title}</h3>
-                <p className="max-w-lg text-muted">{text}</p>
+              <div key={title} className={`${GLASS} space-y-2 border-t-accent/30`}>
+                <h3 className="text-lg font-medium">{title}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
-        </div>
-      </Band>
+        </section>
 
-      <Band className="bg-[#07090e] py-20">
-        <div className="space-y-10">
+        <section className="relative space-y-8 py-14">
           <h2 className={H2}>Where VEYRA is today</h2>
-          <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {ROADMAP.map(([label, tone, items]) => (
-              <div key={label} className={`space-y-2 border-l-[3px] pl-4 ${tone === "up" ? "border-l-up" : tone === "accent" ? "border-l-accent" : "border-l-line"}`}>
-                <h3 className="font-semibold">{label}</h3>
-                <ul className="space-y-1 text-muted">{items.map((item) => <li key={item}>{item}</li>)}</ul>
+              <div key={label} className="glass space-y-3 rounded-3xl p-5">
+                <h3 className="flex items-center gap-2 font-medium">
+                  <span aria-hidden className={`size-2.5 rounded-full ${tone === "up" ? "bg-up shadow-[0_0_10px_2px_rgb(70_211_154/0.5)]" : tone === "accent" ? "bg-accent" : "bg-white/30"}`} />
+                  {label}
+                </h3>
+                <ul className="space-y-2 text-sm leading-5 text-muted">{items.map((item) => <li key={item}>{item}</li>)}</ul>
               </div>
             ))}
           </div>
-        </div>
-      </Band>
+        </section>
 
-      <Band id="faq" className="bg-[#161a22] py-20">
-        <div className="space-y-8">
+        <section id="faq" className="relative scroll-mt-6 space-y-8 py-14">
           <h2 className={H2}>Questions</h2>
           <Faq items={FAQ} />
-        </div>
-      </Band>
+        </section>
 
-      <Band className="bg-[#102241] py-20">
-        <div className="space-y-6">
-          <h2 className={H2}>Start with a room</h2>
-          <p className="max-w-md text-xl font-light">Create an account, join a room and share your first idea in a few minutes.</p>
-          <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center bg-white px-6 font-semibold text-bg">Create account</Link>
-          <p className="pt-10 text-xs text-white/60">
+        <section className="rays-bg relative overflow-hidden rounded-[2rem] border border-white/15 px-6 pt-14 text-center">
+          <h2 className="fade-text text-4xl leading-[1.05] font-medium tracking-tight sm:text-5xl">Start with a room</h2>
+          <p className="mx-auto mt-4 max-w-md text-lg font-light text-white/80">Create an account, join a room and share your first idea in a few minutes.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/login?mode=signup" className="inline-flex min-h-12 items-center rounded-full bg-[#dbe9ff] px-7 text-sm font-bold tracking-wide text-[#0c1630]">Create account</Link>
+            <Link href="/discover" className="inline-flex min-h-12 items-center rounded-full border border-white/40 px-7 text-sm font-medium">Browse public rooms</Link>
+          </div>
+          <Rays className="mt-10 -mb-px block h-36 w-full opacity-70" />
+        </section>
+
+        <footer className="relative mt-14 space-y-4 border-t border-white/10 pt-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Logo />
+            <div className="flex gap-5 text-sm text-muted">
+              <Link href="/login" className="hover:text-ink">Sign in</Link>
+              <Link href="/discover" className="hover:text-ink">Public rooms</Link>
+              <Link href="/terms" className="hover:text-ink">Terms</Link>
+            </div>
+          </div>
+          <p className="text-xs leading-5 text-white/50">
             For adults aged 18+. Not financial advice. Crypto is risky and you can lose money. Market data by{" "}
             <a className="underline" href="https://www.coingecko.com" target="_blank" rel="noreferrer">CoinGecko</a>, swaps by Jupiter.
           </p>
-        </div>
+        </footer>
       </Band>
     </div>
   );
